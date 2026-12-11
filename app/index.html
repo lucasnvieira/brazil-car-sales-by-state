@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Carros mais vendidos por estado · Lucas Vieira</title>
+  <meta name="description" content="Qual carro lidera em cada estado, mês a mês, e por que Belo Horizonte e Curitiba emplacam muito mais carros do que o tamanho delas sugere? Painel no Tableau com dados abertos da Fenabrave.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply the saved theme before the page paints.
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-linha">
+      <a class="marca" href="https://lucasvieira.tech">
+        <svg class="monograma" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1F3A6B"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8.5L17.5 23" stroke="#9AA1AC" stroke-width="1.8"/><path d="M9 8.5V22.5H17.5L24 10" stroke="#F6F4EF" stroke-width="2.4"/></g><circle cx="9" cy="8.5" r="2.6" fill="#F6F4EF"/><circle cx="9" cy="22.5" r="2.6" fill="#F6F4EF"/><circle cx="24" cy="10" r="2.6" fill="#F6F4EF"/><circle cx="17.5" cy="23" r="4" fill="#8FB2EC"/></svg>
+        <span>lucasvieira.tech</span>
+      </a>
+      <nav>
+        <!-- PUBLICAR: trocar TABLEAU_PUBLIC_URL pelo link do painel depois de publicar. -->
+        <a class="nav-icone" href="https://github.com/lucasnvieira/brazil-car-sales-by-state"><svg class="icone-link" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a>
+        <a class="nav-icone" href="TABLEAU_PUBLIC_URL"><svg class="icone-link" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 8v8M8 12h8"/><path d="M12 1.5v4M10 3.5h4M12 18.5v4M10 20.5h4M1.5 12h4M3.5 10v4M18.5 12h4M20.5 10v4"/><path d="M5.5 4.5v2.5M4.25 5.75h2.5M18.5 4.5v2.5M17.25 5.75h2.5M5.5 17v2.5M4.25 18.25h2.5M18.5 17v2.5M17.25 18.25h2.5"/></g></svg><span>Dashboard</span></a>
+        <button class="nav-icone corrida-abrir-topo" type="button" aria-haspopup="dialog"><svg class="icone-link" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 15V1.5" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M3.7 2h9.8v7H3.7z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.7 2h2.45v1.75H3.7zM8.6 2h2.45v1.75H8.6zM6.15 3.75H8.6V5.5H6.15zM11.05 3.75h2.45V5.5h-2.45zM3.7 5.5h2.45v1.75H3.7zM8.6 5.5h2.45v1.75H8.6zM6.15 7.25H8.6V9H6.15zM11.05 7.25h2.45V9h-2.45z" fill="currentColor"/></svg><span>Corrida</span></button>
+        <a class="idioma" href="en/" hreflang="en" lang="en">EN</a>
+        <button class="tema" type="button" aria-label="Alternar tema claro e escuro">
+          <svg class="icone-lua" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+          <svg class="icone-sol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container capa" id="inicio">
+      <div class="capa-topo">
+        <div class="capa-texto">
+        <p class="mono rotulo">Visualização de dados · Brasil</p>
+      <h1>Carros mais vendidos por estado</h1>
+      <p class="linha-fina">Qual carro lidera em cada estado, mês a mês? E por que Belo Horizonte e Curitiba emplacam muito mais carros do que o tamanho delas sugere?</p>
+      <p class="mono meta">Dezembro de 2026 · Python · Tableau · dados abertos da Fenabrave</p>
+        </div>
+        <div class="mapa-coluna">
+          <div class="mapa-capa" id="mapa-capa"></div>
+          <button class="painel-link corrida-abrir" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path d="M3 15V1.5" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M3.7 2h9.8v7H3.7z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.7 2h2.45v1.75H3.7zM8.6 2h2.45v1.75H8.6zM6.15 3.75H8.6V5.5H6.15zM11.05 3.75h2.45V5.5h-2.45zM3.7 5.5h2.45v1.75H3.7zM8.6 5.5h2.45v1.75H8.6zM6.15 7.25H8.6V9H6.15zM11.05 7.25h2.45V9h-2.45z" fill="currentColor"/></svg><span>Ver a corrida do mês</span></button>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><p class="tile-rotulo">Estados liderados por marca chinesa em nov/2026</p><p class="tile-valor">18 <small>de 27</small></p></div>
+        <div class="tile"><p class="tile-rotulo">Em jan/2025, eram</p><p class="tile-valor">0</p></div>
+        <div class="tile"><p class="tile-rotulo">Carros de Minas emplacados em BH, jan–nov/2026</p><p class="tile-valor">84,5<small>%</small></p></div>
+        <div class="tile"><p class="tile-rotulo">Fatia de BH na população de Minas</p><p class="tile-valor">11,3<small>%</small></p></div>
+      </div>
+      <p class="nota-tiles">Automóveis emplacados, incluindo vendas diretas e frotas. Fonte: Fenabrave; população do Censo 2022 (IBGE).</p>
+      <a class="painel-link" href="TABLEAU_PUBLIC_URL"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 8v8M8 12h8"/><path d="M12 1.5v4M10 3.5h4M12 18.5v4M10 20.5h4M1.5 12h4M3.5 10v4M18.5 12h4M20.5 10v4"/><path d="M5.5 4.5v2.5M4.25 5.75h2.5M18.5 4.5v2.5M17.25 5.75h2.5M5.5 17v2.5M4.25 18.25h2.5M18.5 17v2.5M17.25 18.25h2.5"/></g></svg><span>Abrir o dashboard no Tableau Public</span></a>
+
+    </section>
+
+    <section class="container passo" id="pergunta">
+      <p class="mono numero">01</p>
+      <div class="passo-corpo">
+        <h2>Mapa</h2>
+        <p>A Fenabrave, a federação dos distribuidores de veículos, publica todo mês os 20 carros mais emplacados de cada estado. O site mostra um estado por vez e não tem um mapa que funcione com interação visual. Quis ver o Brasil inteiro de uma vez: qual modelo lidera em cada estado, e como isso muda de um mês para o outro.</p>
+        <p>O mapa trouxe uma surpresa logo no primeiro mês. Minas Gerais emplacou mais carros do que São Paulo em novembro de 2026 (56.881 contra 49.024), mesmo com menos da metade da população. E quase todos esses carros foram emplacados em uma cidade só: Belo Horizonte. Curitiba repete o padrão no Paraná, em escala menor. A explicação mais provável não é o gosto do mineiro pelo Fiat Argo, e sim onde as locadoras registram a frota. Volto a isso na seção 05.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="dados">
+      <p class="mono numero">02</p>
+      <div class="passo-corpo">
+        <h2>Os dados</h2>
+        <p>O relatório de mais vendidos da Fenabrave aceita o estado, a cidade e o mês no endereço da página. Testando o parâmetro do mês, deu para voltar até 2010, embora o menu só ofereça os últimos quatro meses. Um script em Python, só com a biblioteca padrão, percorre estados, cidades e meses e guarda o top 20 de cada combinação.</p>
+        <div class="fluxo">site da Fenabrave (top 20 por estado e cidade) + Informativo mensal (totais por região) + IBGE 2022 (população) → Python → planilha → Tableau</div>
+        <div class="esquema">
+          <div class="tabela-card"><p class="mono">estado_top20</p><p>top 20 de cada estado, de jan/2025 a nov/2026</p><span>12.420 linhas</span></div>
+          <div class="tabela-card"><p class="mono">cidade_top20</p><p>top 20 das 100 maiores cidades, incluindo as 27 capitais</p><span>45.850 linhas</span></div>
+          <div class="tabela-card"><p class="mono">regiao_participacao</p><p>fatia de cada região × total nacional do mês</p><span>5 regiões × 23 meses</span></div>
+        </div>
+        <p><strong>O que é cada número.</strong> São emplacamentos de automóveis, incluindo vendas diretas a empresas e locadoras. Não é varejo. A Fenabrave não separa as vendas a locadoras por estado, e isso pesa na leitura de Minas e do Paraná.</p>
+        <p><strong>O limite do top 20.</strong> O site só devolve os 20 mais vendidos de cada estado ou cidade. Em novembro de 2026, esses 20 modelos cobriam de 56% (Rio de Janeiro) a 80% (Minas Gerais) dos carros emplacados no estado. Por isso o painel escreve "soma dos 20 mais vendidos" onde mostra totais.</p>
+        <p><strong>Totais por estado.</strong> No site da Fenabrave, o total de automóveis de cada estado só aparece na página de dados regionais, e só para o mês mais recente, o mês anterior, o mesmo mês do ano anterior e os acumulados do ano. Os meses mais antigos não ficam disponíveis por estado, e o Informativo mensal traz apenas as cinco regiões. Isso limita os gráficos e análises que dependem do total do estado, como carros por habitante mês a mês.</p>
+        <p><strong>Conferências.</strong> Em novembro de 2026, os totais de automóveis dos 27 estados somam 219.616, exatamente o total nacional do Informativo da Fenabrave. O Polo somado nos 27 estados dá 10.151, igual ao ranking nacional. Nos meses em que a soma fica um pouco abaixo, a diferença é sempre menor que o 20º colocado do estado: é um modelo que saiu do top 20 local, não um erro de coleta. Os totais por região vêm do Informativo de cada mês (fatia da região × total nacional) e batem com a soma dos estados com diferença de até 12 carros.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="painel">
+      <p class="mono numero">03</p>
+      <div class="passo-corpo">
+        <h2>O painel, aba por aba</h2>
+        <p>São cinco abas em português, cinco em inglês e uma aba Context (só em inglês). Os botões EN | PT-BR trocam de idioma. Todas seguem os mesmos controles de ano e mês.</p>
+        <div class="abas">
+          <div class="card"><p class="mono">Brasil</p><p>Mapa com o modelo líder de cada estado e a logo da marca. Clicar num estado mostra o top 3 dele. Clicar numa logo destaca os outros estados da mesma marca.</p></div>
+          <div class="card"><p class="mono">Região</p><p>Carros por 100 mil habitantes em cada região, a fatia de cada região ao longo do tempo e o carro mais vendido de cada uma.</p></div>
+          <div class="card"><p class="mono">Estado</p><p>Os 20 mais vendidos do estado escolhido, com a variação de posição (▲▼) e o caso de BH e Curitiba.</p></div>
+          <div class="card"><p class="mono">Capitais</p><p>Fatia de cada capital nos carros do estado e na população. Clicar numa capital mostra os 20 mais vendidos dela.</p></div>
+          <div class="card"><p class="mono">Cidades</p><p>As 100 maiores cidades: quantas cada modelo lidera e o top 20 de qualquer uma delas.</p></div>
+          <div class="card"><p class="mono">Context</p><p>Contexto para quem é de fora: estado, capital e cidade; o mercado brasileiro; a hipótese das locadoras.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container passo" id="chinesas">
+      <p class="mono numero">04</p>
+      <div class="passo-corpo">
+        <h2>As marcas chinesas tomaram o mapa em um ano</h2>
+        <p>Em janeiro de 2025, nenhum estado tinha um carro chinês na liderança. A Volkswagen chegou a liderar 17 dos 27 estados em agosto de 2025. A virada veio em fevereiro de 2026, quando a BYD passou a liderar 10 estados. Em novembro de 2026, marcas chinesas lideravam 18 estados, 17 deles com o BYD Dolphin Mini.</p>
+        <div class="grafico">
+          <div class="area-grafico" id="liderancas"></div>
+          <div class="legenda-grafico">
+            <span><i class="chave quadrada k-BYD"></i>BYD</span><span><i class="chave quadrada k-Geely"></i>Geely</span><span><i class="chave quadrada k-VW"></i>Volkswagen</span><span><i class="chave quadrada k-Hyundai"></i>Hyundai</span><span><i class="chave quadrada k-Fiat"></i>Fiat</span><span><i class="chave quadrada k-Chevrolet"></i>Chevrolet</span><span><i class="chave quadrada k-Toyota"></i>Toyota</span><span><i class="chave quadrada k-Renault"></i>Renault</span><span><i class="chave quadrada k-Outras"></i>Outras</span><span><i class="chave k-pop"></i>Estados liderados por qualquer marca chinesa</span>
+          </div>
+        </div>
+        <p class="legenda">Quantos dos 27 estados cada marca liderou em cada mês (modelo na 1ª posição de automóveis emplacados). Passe o mouse sobre as barras para ver os números.</p>
+        <p><strong>Hipóteses.</strong> Os dados da Fenabrave mostram a virada, mas não a causa. As explicações mais citadas na imprensa, que estes dados não conseguem separar:</p>
+        <ul>
+          <li><strong>Preço.</strong> Segundo a Bright Consulting, o preço médio de transação do carro zero caiu 3,5% em termos reais até junho de 2026, a primeira queda em seis anos, com as chinesas pressionando o mercado. O Dolphin Mini partia de R$ 109.990 (<a href="https://forbes.com.br/forbes-life/forbes-motors/2026/07/preco-dos-carros-cai-pela-primeira-vez-em-seis-anos-no-brasil-com-avanco-dos-chineses/">Forbes Brasil</a>).</li>
+          <li><strong>Impostos federais.</strong> Não houve incentivo amplo às chinesas: o imposto de importação de elétricos prontos subiu em etapas desde 2024 e chegou a 35% em julho de 2026. Houve, porém, uma cota com imposto zero para kits montados no Brasil, associada à fábrica da BYD em Camaçari (BA) e criticada pela Anfavea (<a href="https://autopapo.com.br/curta/imposto-do-eletrico-importado-salta-para-35-mas-tem-uma-brecha-para-os-carros-chineses/">AutoPapo</a>).</li>
+          <li><strong>IPVA de elétricos.</strong> Em 2026, 16 estados e o Distrito Federal tinham isenção ou desconto para eletrificados, com regras muito diferentes. Minas só beneficia modelos produzidos no estado, e o Paraná não tem benefício (<a href="https://autopapo.com.br/noticia/isencao-ipva-2026-estados-carros-eletricos-hibridos/">AutoPapo</a>).</li>
+          <li><strong>Motoristas de aplicativo.</strong> Segundo a própria BYD, 25 mil dos 34 mil carros eletrificados que rodavam na 99 em dezembro de 2025 eram da marca (<a href="https://www.byd.com/br/noticias-byd-brasil/motoristas-da-99-escolhem-a-byd--lider-de-70--da-frota-eletrific">BYD</a>).</li>
+          <li><strong>Publicidade.</strong> As marcas chinesas responderam por cerca de 27% do investimento em mídia do setor automotivo no primeiro semestre de 2026, segundo dados da Kantar Ibope Monitor (<a href="https://mecanicaonline.com.br/2026/08/chinesas-ja-sao-27-de-todo-investimento-em-midia-automotiva/">Mecânica Online</a>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="container passo" id="bh-curitiba">
+      <p class="mono numero">05</p>
+      <div class="passo-corpo">
+        <h2>O caso de BH e Curitiba</h2>
+        <p>Em quase todas as capitais, a fatia dos carros emplacados é maior que a fatia da população: a capital concentra concessionárias, empresas e renda. Mas Belo Horizonte e Curitiba estão em outro patamar. De janeiro a novembro de 2026, BH emplacou 84,5% dos carros de Minas Gerais, com 11,3% da população do estado. Curitiba emplacou 61,8% dos carros do Paraná, com 15,5% da população.</p>
+        <div class="grafico">
+          <div class="area-grafico" id="capitais"></div>
+          <div class="legenda-grafico"><span><i class="chave k-reg"></i>Fatia dos carros emplacados no estado</span><span><i class="chave k-pop"></i>Fatia da população do estado</span></div>
+        </div>
+        <p class="legenda">Janeiro a novembro de 2026, ordenado pela diferença entre as duas fatias. Brasília fica de fora porque é o Distrito Federal inteiro. Fontes: Fenabrave (dados regionais) e IBGE, Censo 2022.</p>
+        <p>Manaus, Boa Vista e Macapá também têm fatias altas, mas já concentram mais da metade da população do estado. BH e Curitiba são os casos em que a distância é grande e a população é pequena.</p>
+        <p><strong>A hipótese das locadoras.</strong> Minas Gerais cobra IPVA reduzido de locadoras cadastradas na Secretaria da Fazenda. Segundo o <a href="https://diariodocomercio.com.br/economia/por-que-70-dos-carros-de-locadoras-no-brasil-sao-de-minas-gerais/">Diário do Comércio</a>, cerca de 70% dos carros de locadoras do país são emplacados em Minas. O Paraná reduziu o IPVA em 2025, e o <a href="https://www.parana.pr.gov.br/aen/Noticia/Com-reducao-do-IPVA-emplacamentos-aumentaram-42-no-Parana-entre-2024-e-2025">governo do estado</a> atribui a isso um aumento de 42% nos emplacamentos. Nos dados da Fenabrave, os carros do Paraná passaram de 142.356 (jan–nov/2025) para 197.864 (jan–nov/2026), e os de Curitiba subiram 50%. A <a href="https://brightisd.com/project/analise-de-vendas-2026/">Bright Consulting</a> mede a venda direta em novembro de 2026: 84,0% dos veículos leves em Minas e 68,0% no Paraná.</p>
+        <p>É uma hipótese, não um fato medido: a Fenabrave não publica as vendas a locadoras por estado. O sinal aparece nos modelos. O Fiat Argo, comum em <a href="https://www.abla.com.br/noticia/anuario-abla-2026-frota-do-setor-de-locacao-ultrapassa-17-milhao-de-automoveis-">frotas de locadoras</a> (foi o modelo mais emplacado pelas locadoras, segundo o Anuário ABLA 2026), liderou Minas em 18 dos 23 meses. E não é só o Argo: em Minas, os oito modelos mais vendidos tiveram de 84% a 97% das unidades emplacadas em BH. Em Curitiba, o Renault Kwid, líder do Paraná, chega a 94%, enquanto Onix, Polo, Tera e T-Cross ficam entre 72% e 76%.</p>
+        <div class="grafico">
+          <div class="area-grafico" id="frotas"></div>
+          <div class="legenda-grafico"><span><i class="chave k-reg"></i>Parte das unidades do estado emplacadas na capital</span><span><i class="chave k-pop"></i>Linha tracejada: fatia da capital na população do estado</span></div>
+        </div>
+        <p class="legenda">Os 8 modelos mais vendidos de cada estado, de janeiro a novembro de 2026, em ordem de vendas no estado (1º = o mais vendido). A barra não segue essa ordem: ela mostra quanto de cada modelo foi emplacado na capital. Passe o mouse sobre a barra para ver as unidades. Soma dos meses em que o modelo aparece no top 20 do estado e da capital, por isso os valores são aproximados.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="decisoes">
+      <p class="mono numero">06</p>
+      <div class="passo-corpo">
+        <h2>Decisões de design</h2>
+        <p>Cada decisão foi registrada com a evidência que a sustenta e a referência que mostrava outro caminho. As principais:</p>
+        <div class="tabela-dados"><div>
+          <table class="tabela-decisoes">
+            <thead><tr><th>Decisão</th><th>Por quê</th></tr></thead>
+            <tbody>
+              <tr><td>Cor da marca em todas as abas, só para as 8 marcas que mais lideraram estados; as demais em cinza</td><td>A mesma cor precisa ter o mesmo sentido em todo o painel. Mais duas cores (Honda e Jeep) tirariam pouco cinza e confundiriam Honda com Fiat e Toyota.</td></tr>
+              <tr><td>Logo e nome sempre ao lado da cor</td><td>A cor não pode ser o único código.</td></tr>
+              <tr><td>Logos nunca recoloridas</td><td>A logo funciona como rótulo e precisa ser reconhecida. Quando o fundo tem a mesma cor, entra só um contorno branco.</td></tr>
+              <tr><td>Mapa geográfico real, com discos e linhas para os estados pequenos</td><td>O leitor acha o próprio estado pela forma. A grade de quadrados foi testada e perdia a forma do Brasil.</td></tr>
+              <tr><td>Miniaturas laterais dos carros, todas em cinza metálico</td><td>A cor do carro não carrega dado. Uma cor só evita sugerir diferenças.</td></tr>
+              <tr><td>Dicas (tooltips) só com o que não está escrito</td><td>A logo mostra o nome da marca; a miniatura, o nome do modelo. Repetir modelo e unidades poluía.</td></tr>
+              <tr><td>Variações com ▲▼ e texto escuro, sem vermelho e verde</td><td>Vermelho e verde colidem com as cores da Fiat e da Toyota.</td></tr>
+              <tr><td>Textos de apoio em cinza #6b6b6b</td><td>O cinza anterior tinha contraste de 4,3:1, abaixo do mínimo de 4,5:1 da WCAG para texto pequeno.</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+        <p>Um minigráfico de 13 meses ao lado de cada modelo foi testado duas vezes (como linha e como barras com escala) e retirado: era informação demais para uma dica.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="ingles">
+      <p class="mono numero">07</p>
+      <div class="passo-corpo">
+        <h2>Versão em inglês</h2>
+        <p>A maior parte do público do Tableau Public é de fora do Brasil. Em vez de transformar cada texto em uma fórmula com um parâmetro de idioma, um script copia as cinco abas e troca os textos a partir de uma tabela português → inglês. Botões no canto de cada aba levam de uma versão à outra. O controle de mês mostra números (01 a 12), que servem para as duas línguas.</p>
+        <p>A aba Context explica o contexto brasileiro: a diferença entre estado, capital e cidade, quem é a Fenabrave e por que as locadoras pesam tanto em Minas e no Paraná.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="construcao">
+      <p class="mono numero">08</p>
+      <div class="passo-corpo">
+        <h2>Como foi construído</h2>
+        <p>O arquivo do Tableau (.twb) é um XML. Em vez de montar tudo clicando, scripts em Python editam esse XML: criam planilhas, cálculos, ações de clique, a versão em inglês e a assinatura. Cada versão foi aberta no Tableau Desktop para conferir. Foram cerca de 100 versões até a final. Os números deste relatório são calculados com pandas, em Python, e os gráficos são SVG gerados com JavaScript, sem biblioteca de gráficos.</p>
+        <p>Nem tudo deu certo de primeira. Algumas tentativas, como formas de destacar a capital escolhida no gráfico de pontos, não funcionaram e foram removidas do código. O que ficou é o que passou na conferência visual.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="limitacoes">
+      <p class="mono numero">09</p>
+      <div class="passo-corpo">
+        <h2>Limitações e próximos passos</h2>
+        <ul>
+          <li>Só o top 20 por estado e por cidade. Os totais por estado só existem para os meses mais recentes (seção 02), o que limita gráficos e análises por habitante no nível do estado.</li>
+          <li>Os totais das capitais existem só como acumulado de janeiro a novembro. Dezembro de 2025 por capital não está disponível.</li>
+          <li>As vendas a locadoras não aparecem separadas: a concentração em BH e Curitiba fica como hipótese.</li>
+          <li>Só as 100 maiores cidades. Em março de 2025, Belford Roxo (RJ) teve só 17 modelos no ranking.</li>
+          <li>As cores das regiões repetem algumas cores de marca na aba Região.</li>
+          <li>O painel foi desenhado para o modo claro.</li>
+          <li>Os carros são ilustrações. Alguns usam a mesma geração vendida em outros mercados.</li>
+          <li>Próximo passo: em janeiro de 2027, atualizar com dezembro de 2026 e fechar as capitais em anos completos. Depois, ampliar para todos os municípios e oferecer outras formas de visualizar esses dados, com plataformas e layouts próprios.</li>
+        </ul>
+        <h3>Referências</h3>
+        <ul class="referencias">
+          <li>Fenabrave: <a href="https://www.fenabrave.org.br/relatorios/rel_MaisVendidos.asp">mais vendidos por estado e cidade</a>, dados regionais e Informativo mensal de emplacamentos.</li>
+          <li>IBGE, Censo Demográfico 2022 (população por município e estado) e <a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3">API de malhas</a> (contorno dos estados no mapa da capa).</li>
+          <li>ABLA, <a href="https://www.abla.com.br/noticia/anuario-abla-2026-frota-do-setor-de-locacao-ultrapassa-17-milhao-de-automoveis-">Anuário ABLA 2026</a>.</li>
+          <li>Bright Consulting, <a href="https://brightisd.com/project/analise-de-vendas-2026/">Análise de Vendas 2026</a>.</li>
+          <li>Hipóteses sobre as chinesas: Forbes Brasil, <a href="https://forbes.com.br/forbes-life/forbes-motors/2026/07/preco-dos-carros-cai-pela-primeira-vez-em-seis-anos-no-brasil-com-avanco-dos-chineses/">preço dos carros cai pela primeira vez em seis anos com avanço dos chineses</a> (jul/2026); AutoPapo, <a href="https://autopapo.com.br/curta/imposto-do-eletrico-importado-salta-para-35-mas-tem-uma-brecha-para-os-carros-chineses/">imposto do elétrico importado salta para 35%</a> e <a href="https://autopapo.com.br/noticia/isencao-ipva-2026-estados-carros-eletricos-hibridos/">isenção de IPVA 2026 por estado</a>; BYD, <a href="https://www.byd.com/br/noticias-byd-brasil/motoristas-da-99-escolhem-a-byd--lider-de-70--da-frota-eletrific">motoristas da 99 escolhem a BYD</a> (nota da própria marca); Mecânica Online, <a href="https://mecanicaonline.com.br/2026/08/chinesas-ja-sao-27-de-todo-investimento-em-midia-automotiva/">chinesas já são 27% do investimento em mídia automotiva</a> (dados Kantar Ibope Monitor).</li>
+          <li>Diário do Comércio, <a href="https://diariodocomercio.com.br/economia/por-que-70-dos-carros-de-locadoras-no-brasil-sao-de-minas-gerais/">Por que 70% dos carros de locadoras no Brasil são de Minas Gerais</a>.</li>
+          <li>Agência Estadual de Notícias do Paraná, <a href="https://www.parana.pr.gov.br/aen/Noticia/Com-reducao-do-IPVA-emplacamentos-aumentaram-42-no-Parana-entre-2024-e-2025">Com redução do IPVA, emplacamentos aumentaram 42% no Paraná entre 2024 e 2025</a>.</li>
+          <li>Cole Nussbaumer Knaflic, <em>Storytelling com dados</em>.</li>
+          <li>Bach et al., <a href="https://arxiv.org/abs/2205.00757">Dashboard Design Patterns</a> (2023).</li>
+          <li><a href="https://www.data-to-viz.com/caveats.html">data-to-viz: caveats</a> · <a href="https://datavizproject.com/">Data Viz Project</a> · <a href="https://www.datawrapper.de/academy/what-to-consider-when-creating-choropleth-maps">Datawrapper Academy</a></li>
+          <li>Referências de mercado: <a href="https://www.autoo.com.br/emplacamentos/">autoo</a> e <a href="https://www.noticiasautomotivas.com.br/emplacamentos/2026/11/">Notícias Automotivas</a>.</li>
+          <li>Fotos de referência das miniaturas: Wikimedia Commons (autores e licenças no repositório).</li>
+        </ul>
+      </div>
+    </section>
+    <dialog class="corrida-dialogo" id="corrida-dialogo" aria-labelledby="corrida-titulo">
+      <div class="corrida" id="corrida" data-base="corrida/">
+        <div class="corrida-topo"><h2 id="corrida-titulo">Quem domina o Brasil?</h2><button type="button" class="corrida-fechar" aria-label="Fechar">×</button></div>
+        <p class="corrida-intro">Os carros que lideraram pelo menos um estado em <span data-mes></span> correm duas voltas na mesma pista. Na primeira, cada estado liderado vale um trecho. Na segunda, conta o número de carros emplacados no país.</p>
+        <figure class="corrida-figura">
+          <div class="corrida-controles" role="group" aria-label="Escolher a volta">
+            <button type="button" data-volta="1" aria-pressed="true">Volta 1 · estados</button>
+            <button type="button" data-volta="2" aria-pressed="false">Volta 2 · emplacamentos</button>
+            <button type="button" class="de-novo"><span aria-hidden="true">↻</span> Ver novamente</button>
+          </div>
+          <svg role="img"></svg>
+          <figcaption aria-live="polite"></figcaption>
+        </figure>
+        <table class="corrida-movel"></table>
+        <p class="corrida-movel-legenda"></p>
+        <p class="nota-tiles corrida-nota"></p>
+      </div>
+    </dialog>
+  </main>
+
+  <footer class="container rodape">
+    <p>Lucas Vieira · <a href="https://lucasvieira.tech">lucasvieira.tech</a> · <a href="https://github.com/lucasnvieira/brazil-car-sales-by-state">código-fonte</a> · sem vínculo com a Fenabrave ou com as montadoras; logos pertencem às marcas e aparecem com fim educacional</p>
+    <p>Usei o Claude Code como ferramenta para escrever os scripts, editar o arquivo do Tableau e revisar o texto. As miniaturas dos carros foram geradas com o Gemini a partir de fotos do Wikimedia Commons. Eu defini o tema e as perguntas, escolhi as referências, orientei cada rodada e revisei os resultados.</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+  <script src="corrida.js"></script>
+  <script src="lang.js"></script>
+</body>
+</html>

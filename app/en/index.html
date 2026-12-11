@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Best-selling cars by state in Brazil · Lucas Vieira</title>
+  <meta name="description" content="Which car leads in each Brazilian state, month by month, and why do Belo Horizonte and Curitiba register far more cars than their size suggests? A Tableau dashboard built on Fenabrave open data.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600&display=swap">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+  <script>
+    // Apply the saved theme before the page paints.
+    try { const t = localStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+</head>
+<body>
+  <header class="topo">
+    <div class="container topo-linha">
+      <a class="marca" href="https://lucasvieira.tech/en/">
+        <svg class="monograma" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#1F3A6B"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M9 8.5L17.5 23" stroke="#9AA1AC" stroke-width="1.8"/><path d="M9 8.5V22.5H17.5L24 10" stroke="#F6F4EF" stroke-width="2.4"/></g><circle cx="9" cy="8.5" r="2.6" fill="#F6F4EF"/><circle cx="9" cy="22.5" r="2.6" fill="#F6F4EF"/><circle cx="24" cy="10" r="2.6" fill="#F6F4EF"/><circle cx="17.5" cy="23" r="4" fill="#8FB2EC"/></svg>
+        <span>lucasvieira.tech</span>
+      </a>
+      <nav>
+        <!-- PUBLISH: replace TABLEAU_PUBLIC_URL with the dashboard link after publishing. -->
+        <a class="nav-icone" href="https://github.com/lucasnvieira/brazil-car-sales-by-state"><svg class="icone-link" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span>GitHub</span></a>
+        <a class="nav-icone" href="TABLEAU_PUBLIC_URL"><svg class="icone-link" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M12 8v8M8 12h8"/><path d="M12 1.5v4M10 3.5h4M12 18.5v4M10 20.5h4M1.5 12h4M3.5 10v4M18.5 12h4M20.5 10v4"/><path d="M5.5 4.5v2.5M4.25 5.75h2.5M18.5 4.5v2.5M17.25 5.75h2.5M5.5 17v2.5M4.25 18.25h2.5M18.5 17v2.5M17.25 18.25h2.5"/></g></svg><span>Dashboard</span></a>
+        <button class="nav-icone corrida-abrir-topo" type="button" aria-haspopup="dialog"><svg class="icone-link" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 15V1.5" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M3.7 2h9.8v7H3.7z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.7 2h2.45v1.75H3.7zM8.6 2h2.45v1.75H8.6zM6.15 3.75H8.6V5.5H6.15zM11.05 3.75h2.45V5.5h-2.45zM3.7 5.5h2.45v1.75H3.7zM8.6 5.5h2.45v1.75H8.6zM6.15 7.25H8.6V9H6.15zM11.05 7.25h2.45V9h-2.45z" fill="currentColor"/></svg><span>Race</span></button>
+        <a class="idioma" href="../" hreflang="pt-BR" lang="pt-BR">PT</a>
+        <button class="tema" type="button" aria-label="Toggle light and dark theme">
+          <svg class="icone-lua" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.5" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg>
+          <svg class="icone-sol" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="container capa" id="inicio">
+      <div class="capa-topo">
+        <div class="capa-texto">
+        <p class="mono rotulo">Data visualization · Brazil</p>
+      <h1>Best-selling cars by state</h1>
+      <p class="linha-fina">Which car leads in each Brazilian state, month by month? And why do Belo Horizonte and Curitiba register far more cars than their size suggests?</p>
+      <p class="mono meta">December 2026 · Python · Tableau · Fenabrave open data</p>
+        </div>
+        <div class="mapa-coluna">
+          <div class="mapa-capa" id="mapa-capa"></div>
+          <button class="painel-link corrida-abrir" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path d="M3 15V1.5" stroke="currentColor" stroke-width="1.4" fill="none"/><path d="M3.7 2h9.8v7H3.7z" fill="none" stroke="currentColor" stroke-width="1.2"/><path d="M3.7 2h2.45v1.75H3.7zM8.6 2h2.45v1.75H8.6zM6.15 3.75H8.6V5.5H6.15zM11.05 3.75h2.45V5.5h-2.45zM3.7 5.5h2.45v1.75H3.7zM8.6 5.5h2.45v1.75H8.6zM6.15 7.25H8.6V9H6.15zM11.05 7.25h2.45V9h-2.45z" fill="currentColor"/></svg><span>Watch the month's race</span></button>
+        </div>
+      </div>
+
+      <div class="tiles">
+        <div class="tile"><p class="tile-rotulo">States led by a Chinese brand in Nov 2026</p><p class="tile-valor">18 <small>of 27</small></p></div>
+        <div class="tile"><p class="tile-rotulo">In Jan 2025, there were</p><p class="tile-valor">0</p></div>
+        <div class="tile"><p class="tile-rotulo">Minas Gerais cars registered in Belo Horizonte, Jan–Nov 2026</p><p class="tile-valor">84.5<small>%</small></p></div>
+        <div class="tile"><p class="tile-rotulo">Belo Horizonte's share of the state population</p><p class="tile-valor">11.3<small>%</small></p></div>
+      </div>
+      <p class="nota-tiles">Passenger cars registered, including direct and fleet sales. Source: Fenabrave; population from the 2022 Census (IBGE).</p>
+      <a class="painel-link" href="TABLEAU_PUBLIC_URL"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 8v8M8 12h8"/><path d="M12 1.5v4M10 3.5h4M12 18.5v4M10 20.5h4M1.5 12h4M3.5 10v4M18.5 12h4M20.5 10v4"/><path d="M5.5 4.5v2.5M4.25 5.75h2.5M18.5 4.5v2.5M17.25 5.75h2.5M5.5 17v2.5M4.25 18.25h2.5M18.5 17v2.5M17.25 18.25h2.5"/></g></svg><span>Open the dashboard on Tableau Public</span></a>
+
+    </section>
+
+    <section class="container passo" id="pergunta">
+      <p class="mono numero">01</p>
+      <div class="passo-corpo">
+        <h2>Map</h2>
+        <p>Fenabrave, the Brazilian federation of vehicle dealers, publishes the 20 most registered cars of each state every month. Its website shows one state at a time and has no working map with visual interaction. I wanted to see the whole country at once: which model leads in each state, and how that changes from one month to the next.</p>
+        <p>The map brought a surprise in its first month. Minas Gerais registered more cars than São Paulo in November 2026 (56,881 against 49,024), with less than half the population. And almost all of those cars were registered in a single city: Belo Horizonte, the state capital. Curitiba repeats the pattern in Paraná, on a smaller scale. The most likely reason is not a local taste for the Fiat Argo, but where rental companies register their fleets. I come back to this in section 05.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="dados">
+      <p class="mono numero">02</p>
+      <div class="passo-corpo">
+        <h2>The data</h2>
+        <p>Fenabrave's best-sellers report takes the state, the city and the month in the page address. Testing the month parameter, I could go back to 2010, although the menu only offers the last four months. A Python script, using only the standard library, loops over states, cities and months and stores the top 20 of each combination.</p>
+        <div class="fluxo">Fenabrave website (top 20 by state and city) + monthly Informativo (totals by region) + IBGE 2022 (population) → Python → spreadsheet → Tableau</div>
+        <div class="esquema">
+          <div class="tabela-card"><p class="mono">estado_top20</p><p>top 20 of each state, Jan 2025 to Nov 2026</p><span>12,420 rows</span></div>
+          <div class="tabela-card"><p class="mono">cidade_top20</p><p>top 20 of the 100 largest cities, including the 27 capitals</p><span>45,850 rows</span></div>
+          <div class="tabela-card"><p class="mono">regiao_participacao</p><p>each region's share × national total of the month</p><span>5 regions × 23 months</span></div>
+        </div>
+        <p><strong>What each number is.</strong> These are passenger car registrations, including direct sales to companies and rental fleets. It is not retail. Fenabrave does not split rental sales by state, and this matters when reading Minas Gerais and Paraná.</p>
+        <p><strong>The top-20 limit.</strong> The website only returns the 20 best sellers of each state or city. In November 2026, those 20 models covered from 56% (Rio de Janeiro) to 80% (Minas Gerais) of the cars registered in the state. That is why the dashboard says "sum of the top 20" wherever it shows totals.</p>
+        <p><strong>State totals.</strong> On Fenabrave's website, the total number of cars in each state only appears on the regional data page, and only for the latest month, the previous month, the same month of the previous year and the year-to-date totals. Older months are not available by state, and the monthly Informativo only covers the five regions. This limits the charts and analyses that depend on the state total, such as cars per inhabitant month by month.</p>
+        <p><strong>Checks.</strong> In November 2026, the car totals of the 27 states add up to 219,616, exactly the national total in Fenabrave's Informativo. The Polo summed over the 27 states gives 10,151, the same as the national ranking. In the months when the sum falls slightly short, the gap is always smaller than the state's 20th model: a model that dropped out of the local top 20, not a collection error. Region totals come from each month's Informativo (region share × national total) and match the sum of the states within 12 cars.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="painel">
+      <p class="mono numero">03</p>
+      <div class="passo-corpo">
+        <h2>The dashboard, tab by tab</h2>
+        <p>There are five tabs in Portuguese, five in English and a Context tab (English only). The EN | PT-BR buttons switch language. All of them follow the same year and month controls.</p>
+        <div class="abas">
+          <div class="card"><p class="mono">Brazil</p><p>Map with each state's leading model and the brand logo. Clicking a state shows its top 3. Clicking a logo highlights the other states led by the same brand.</p></div>
+          <div class="card"><p class="mono">Region</p><p>Cars per 100,000 people in each region, each region's share over time and the best-selling car of each region.</p></div>
+          <div class="card"><p class="mono">State</p><p>The top 20 of the chosen state, with rank changes (▲▼) and the Belo Horizonte and Curitiba case.</p></div>
+          <div class="card"><p class="mono">Capitals</p><p>Each capital's share of the state's cars and of its population. Clicking a capital shows its own top 20.</p></div>
+          <div class="card"><p class="mono">Cities</p><p>The 100 largest cities: how many each model leads, and the top 20 of any of them.</p></div>
+          <div class="card"><p class="mono">Context</p><p>Context for readers from abroad: state, capital and city; the Brazilian car market; the rental-fleet hypothesis.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="container passo" id="chinesas">
+      <p class="mono numero">04</p>
+      <div class="passo-corpo">
+        <h2>Chinese brands took over the map in one year</h2>
+        <p>In January 2025, no state had a Chinese car in first place. Volkswagen led as many as 17 of the 27 states in August 2025. The turn came in February 2026, when BYD led 10 states. By November 2026, Chinese brands led 18 states, 17 of them with the BYD Dolphin Mini.</p>
+        <div class="grafico">
+          <div class="area-grafico" id="liderancas"></div>
+          <div class="legenda-grafico">
+            <span><i class="chave quadrada k-BYD"></i>BYD</span><span><i class="chave quadrada k-Geely"></i>Geely</span><span><i class="chave quadrada k-VW"></i>Volkswagen</span><span><i class="chave quadrada k-Hyundai"></i>Hyundai</span><span><i class="chave quadrada k-Fiat"></i>Fiat</span><span><i class="chave quadrada k-Chevrolet"></i>Chevrolet</span><span><i class="chave quadrada k-Toyota"></i>Toyota</span><span><i class="chave quadrada k-Renault"></i>Renault</span><span><i class="chave quadrada k-Outras"></i>Others</span><span><i class="chave k-pop"></i>States led by any Chinese brand</span>
+          </div>
+        </div>
+        <p class="legenda">How many of the 27 states each brand led each month (model in 1st place among registered passenger cars). Hover over the bars to see the numbers.</p>
+        <p><strong>Hypotheses.</strong> Fenabrave's data shows the turn, not its cause. These are the explanations most often cited in the Brazilian press, which this data cannot separate:</p>
+        <ul>
+          <li><strong>Price.</strong> According to Bright Consulting, the average transaction price of a new car fell 3.5% in real terms up to June 2026, the first drop in six years, with Chinese brands pushing the market. The Dolphin Mini started at R$ 109,990 (<a href="https://forbes.com.br/forbes-life/forbes-motors/2026/07/preco-dos-carros-cai-pela-primeira-vez-em-seis-anos-no-brasil-com-avanco-dos-chineses/">Forbes Brasil</a>).</li>
+          <li><strong>Federal taxes.</strong> There was no broad incentive for Chinese brands: the import tax on fully built electric cars rose in steps from 2024 and reached 35% in July 2026. There was, however, a zero-tax quota for kits assembled in Brazil, linked to BYD's plant in Camaçari (Bahia) and criticized by Anfavea, the automakers' association (<a href="https://autopapo.com.br/curta/imposto-do-eletrico-importado-salta-para-35-mas-tem-uma-brecha-para-os-carros-chineses/">AutoPapo</a>).</li>
+          <li><strong>State vehicle tax (IPVA) on electric cars.</strong> In 2026, 16 states and the Federal District offered an exemption or a discount for electrified cars, under very different rules. Minas Gerais only covers models built in the state, and Paraná offers none (<a href="https://autopapo.com.br/noticia/isencao-ipva-2026-estados-carros-eletricos-hibridos/">AutoPapo</a>).</li>
+          <li><strong>Ride-hailing drivers.</strong> According to BYD itself, 25,000 of the 34,000 electrified cars running on the 99 app in December 2025 were BYDs (<a href="https://www.byd.com/br/noticias-byd-brasil/motoristas-da-99-escolhem-a-byd--lider-de-70--da-frota-eletrific">BYD</a>).</li>
+          <li><strong>Advertising.</strong> Chinese brands accounted for about 27% of the automotive sector's media spending in the first half of 2026, according to Kantar Ibope Monitor data (<a href="https://mecanicaonline.com.br/2026/08/chinesas-ja-sao-27-de-todo-investimento-em-midia-automotiva/">Mecânica Online</a>).</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="container passo" id="bh-curitiba">
+      <p class="mono numero">05</p>
+      <div class="passo-corpo">
+        <h2>The Belo Horizonte and Curitiba case</h2>
+        <p>In almost every capital, the share of registered cars is larger than the share of the population: capitals concentrate dealers, companies and income. But Belo Horizonte and Curitiba are on another level. From January to November 2026, Belo Horizonte registered 84.5% of the cars of Minas Gerais, with 11.3% of the state's population. Curitiba registered 61.8% of the cars of Paraná, with 15.5% of the population.</p>
+        <div class="grafico">
+          <div class="area-grafico" id="capitais"></div>
+          <div class="legenda-grafico"><span><i class="chave k-reg"></i>Share of the state's registered cars</span><span><i class="chave k-pop"></i>Share of the state's population</span></div>
+        </div>
+        <p class="legenda">January to November 2026, sorted by the gap between the two shares. Brasília is left out because it is the whole Federal District. Sources: Fenabrave (regional data) and IBGE, 2022 Census.</p>
+        <p>Manaus, Boa Vista and Macapá also have high shares, but they already hold more than half of their state's population. Belo Horizonte and Curitiba are the cases where the gap is large and the population share is small.</p>
+        <p><strong>The rental-fleet hypothesis.</strong> Minas Gerais charges a reduced vehicle tax (IPVA) on rental companies registered with the state treasury. According to <a href="https://diariodocomercio.com.br/economia/por-que-70-dos-carros-de-locadoras-no-brasil-sao-de-minas-gerais/">Diário do Comércio</a>, about 70% of Brazil's rental cars are registered in Minas Gerais. Paraná cut the same tax in 2025, and the <a href="https://www.parana.pr.gov.br/aen/Noticia/Com-reducao-do-IPVA-emplacamentos-aumentaram-42-no-Parana-entre-2024-e-2025">state government</a> credits it with a 42% rise in registrations. In Fenabrave's data, Paraná went from 142,356 cars (Jan–Nov 2025) to 197,864 (Jan–Nov 2026), and Curitiba rose 50%. <a href="https://brightisd.com/project/analise-de-vendas-2026/">Bright Consulting</a> measures direct sales in November 2026: 84.0% of light vehicles in Minas Gerais and 68.0% in Paraná.</p>
+        <p>This is a hypothesis, not a measured fact: Fenabrave does not publish rental sales by state. The signal shows in the models. The Fiat Argo, common in <a href="https://www.abla.com.br/noticia/anuario-abla-2026-frota-do-setor-de-locacao-ultrapassa-17-milhao-de-automoveis-">rental fleets</a> (it was the model rental companies registered most, according to the ABLA 2026 Yearbook), led Minas Gerais in 18 of the 23 months. And it is not only the Argo: in Minas Gerais, 84% to 97% of the units of each of the eight best-selling models were registered in Belo Horizonte. In Curitiba, the Renault Kwid, Paraná's leader, reaches 94%, while the Onix, Polo, Tera and T-Cross stay between 72% and 76%.</p>
+        <div class="grafico">
+          <div class="area-grafico" id="frotas"></div>
+          <div class="legenda-grafico"><span><i class="chave k-reg"></i>Share of the state's units registered in the capital</span><span><i class="chave k-pop"></i>Dashed line: the capital's share of the state population</span></div>
+        </div>
+        <p class="legenda">The 8 best-selling models of each state, January to November 2026, in order of state sales (1st = best-selling). The bars do not follow that order: they show how much of each model was registered in the capital. Hover over a bar to see the units. Sum of the months in which the model is in both the state's and the capital's top 20, so the values are approximate.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="decisoes">
+      <p class="mono numero">06</p>
+      <div class="passo-corpo">
+        <h2>Design decisions</h2>
+        <p>Each decision was recorded with the evidence behind it and the reference that pointed another way. The main ones:</p>
+        <div class="tabela-dados"><div>
+          <table class="tabela-decisoes">
+            <thead><tr><th>Decision</th><th>Why</th></tr></thead>
+            <tbody>
+              <tr><td>Brand color on every tab, only for the 8 brands that led states most often; the rest in gray</td><td>The same color has to mean the same thing across the dashboard. Two more colors (Honda and Jeep) would remove little gray and would make Honda look like Fiat and Toyota.</td></tr>
+              <tr><td>Logo and name always next to the color</td><td>Color cannot be the only code.</td></tr>
+              <tr><td>Logos are never recolored</td><td>A logo works as a label and has to be recognized. When the background has the same color, it only gets a thin white edge.</td></tr>
+              <tr><td>A real geographic map, with discs and leader lines for small states</td><td>Readers find their own state by its shape. A grid of equal squares was tested and lost the shape of Brazil.</td></tr>
+              <tr><td>Side-view car thumbnails, all in metallic gray</td><td>The car's color carries no data. A single color avoids suggesting differences.</td></tr>
+              <tr><td>Tooltips only show what is not written</td><td>The logo shows the brand name; the thumbnail, the model name. Repeating model and units added clutter.</td></tr>
+              <tr><td>Changes shown with ▲▼ and dark text, no red and green</td><td>Red and green clash with the Fiat and Toyota colors.</td></tr>
+              <tr><td>Supporting text in gray #6b6b6b</td><td>The previous gray had a 4.3:1 contrast, below the WCAG minimum of 4.5:1 for small text.</td></tr>
+            </tbody>
+          </table>
+        </div></div>
+        <p>A 13-month mini chart next to each model was tested twice (as a line and as bars with a scale) and removed: it was too much information for a tooltip.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="ingles">
+      <p class="mono numero">07</p>
+      <div class="passo-corpo">
+        <h2>English version</h2>
+        <p>Most of the Tableau Public audience is outside Brazil. Instead of turning every text into a formula driven by a language parameter, a script copies the five tabs and swaps the texts from a Portuguese → English table. Buttons in the corner of each tab move between the two versions. The month control shows numbers (01 to 12), which work in both languages.</p>
+        <p>The Context tab covers the Brazilian background: the difference between state, capital and city, who Fenabrave is, and why rental companies weigh so much in Minas Gerais and Paraná.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="construcao">
+      <p class="mono numero">08</p>
+      <div class="passo-corpo">
+        <h2>How it was built</h2>
+        <p>A Tableau workbook (.twb) is an XML file. Instead of building everything by clicking, Python scripts edit that XML: they create the sheets, calculations, click actions, the English version and the signature. Each version was opened in Tableau Desktop for a check. It took about 100 versions to reach the final one. The numbers in this report are computed with pandas, in Python, and the charts are SVG generated with JavaScript, with no charting library.</p>
+        <p>Not everything worked the first time. Some attempts, such as ways to highlight the chosen capital in the dot plot, did not work and were removed from the code. What stayed is what passed the visual check.</p>
+      </div>
+    </section>
+
+    <section class="container passo" id="limitacoes">
+      <p class="mono numero">09</p>
+      <div class="passo-corpo">
+        <h2>Limitations and next steps</h2>
+        <ul>
+          <li>Only the top 20 by state and by city. State totals only exist for the most recent months (section 02), which limits per-inhabitant charts and analyses at the state level.</li>
+          <li>Capital totals exist only as a January-to-November accumulation. December 2025 by capital is not available.</li>
+          <li>Rental sales are not reported separately, so the Belo Horizonte and Curitiba concentration stays a hypothesis.</li>
+          <li>Only the 100 largest cities. In March 2025, Belford Roxo (Rio de Janeiro state) had only 17 models in its ranking.</li>
+          <li>Region colors repeat some brand colors on the Region tab.</li>
+          <li>The dashboard was designed for light mode.</li>
+          <li>The cars are illustrations. Some show the same generation sold in other markets.</li>
+          <li>Next step: in January 2027, update with December 2026 and close the capitals in full years. Later, expand to every municipality and offer other ways to explore this data, with more platforms and custom layouts.</li>
+        </ul>
+        <h3>References</h3>
+        <ul class="referencias">
+          <li>Fenabrave: <a href="https://www.fenabrave.org.br/relatorios/rel_MaisVendidos.asp">best sellers by state and city</a>, regional data and the monthly registrations Informativo.</li>
+          <li>IBGE, 2022 Demographic Census (population by municipality and state), and the <a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3">mesh API</a> (state outlines in the cover map).</li>
+          <li>ABLA, <a href="https://www.abla.com.br/noticia/anuario-abla-2026-frota-do-setor-de-locacao-ultrapassa-17-milhao-de-automoveis-">Anuário ABLA 2026</a> (car rental yearbook).</li>
+          <li>Bright Consulting, <a href="https://brightisd.com/project/analise-de-vendas-2026/">Análise de Vendas 2026</a>.</li>
+          <li>Hypotheses on the Chinese brands (all in Portuguese): Forbes Brasil, <a href="https://forbes.com.br/forbes-life/forbes-motors/2026/07/preco-dos-carros-cai-pela-primeira-vez-em-seis-anos-no-brasil-com-avanco-dos-chineses/">car prices fall for the first time in six years as Chinese brands advance</a> (Jul 2026); AutoPapo, <a href="https://autopapo.com.br/curta/imposto-do-eletrico-importado-salta-para-35-mas-tem-uma-brecha-para-os-carros-chineses/">import tax on electric cars jumps to 35%</a> and <a href="https://autopapo.com.br/noticia/isencao-ipva-2026-estados-carros-eletricos-hibridos/">2026 IPVA exemptions by state</a>; BYD, <a href="https://www.byd.com/br/noticias-byd-brasil/motoristas-da-99-escolhem-a-byd--lider-de-70--da-frota-eletrific">99 drivers choose BYD</a> (the brand's own note); Mecânica Online, <a href="https://mecanicaonline.com.br/2026/08/chinesas-ja-sao-27-de-todo-investimento-em-midia-automotiva/">Chinese brands are already 27% of automotive media spending</a> (Kantar Ibope Monitor data).</li>
+          <li>Diário do Comércio, <a href="https://diariodocomercio.com.br/economia/por-que-70-dos-carros-de-locadoras-no-brasil-sao-de-minas-gerais/">Por que 70% dos carros de locadoras no Brasil são de Minas Gerais</a>.</li>
+          <li>Paraná State News Agency, <a href="https://www.parana.pr.gov.br/aen/Noticia/Com-reducao-do-IPVA-emplacamentos-aumentaram-42-no-Parana-entre-2024-e-2025">Com redução do IPVA, emplacamentos aumentaram 42% no Paraná entre 2024 e 2025</a>.</li>
+          <li>Cole Nussbaumer Knaflic, <em>Storytelling with Data</em>.</li>
+          <li>Bach et al., <a href="https://arxiv.org/abs/2205.00757">Dashboard Design Patterns</a> (2023).</li>
+          <li><a href="https://www.data-to-viz.com/caveats.html">data-to-viz: caveats</a> · <a href="https://datavizproject.com/">Data Viz Project</a> · <a href="https://www.datawrapper.de/academy/what-to-consider-when-creating-choropleth-maps">Datawrapper Academy</a></li>
+          <li>Market references: <a href="https://www.autoo.com.br/emplacamentos/">autoo</a> and <a href="https://www.noticiasautomotivas.com.br/emplacamentos/2026/11/">Notícias Automotivas</a>.</li>
+          <li>Reference photos for the thumbnails: Wikimedia Commons (authors and licenses in the repository).</li>
+        </ul>
+      </div>
+    </section>
+    <dialog class="corrida-dialogo" id="corrida-dialogo" aria-labelledby="corrida-titulo">
+      <div class="corrida" id="corrida" data-base="../corrida/">
+        <div class="corrida-topo"><h2 id="corrida-titulo">Who rules Brazil?</h2><button type="button" class="corrida-fechar" aria-label="Close">×</button></div>
+        <p class="corrida-intro">The cars that led at least one state in <span data-mes></span> race two laps on the same track. In the first, each state led is worth one stretch. In the second, what counts is the number of cars registered nationwide.</p>
+        <figure class="corrida-figura">
+          <div class="corrida-controles" role="group" aria-label="Choose the lap">
+            <button type="button" data-volta="1" aria-pressed="true">Lap 1 · states</button>
+            <button type="button" data-volta="2" aria-pressed="false">Lap 2 · registrations</button>
+            <button type="button" class="de-novo"><span aria-hidden="true">↻</span> Replay</button>
+          </div>
+          <svg role="img"></svg>
+          <figcaption aria-live="polite"></figcaption>
+        </figure>
+        <table class="corrida-movel"></table>
+        <p class="corrida-movel-legenda"></p>
+        <p class="nota-tiles corrida-nota"></p>
+      </div>
+    </dialog>
+  </main>
+
+  <footer class="container rodape">
+    <p>Lucas Vieira · <a href="https://lucasvieira.tech/en/">lucasvieira.tech</a> · <a href="https://github.com/lucasnvieira/brazil-car-sales-by-state">source code</a> · not affiliated with Fenabrave or any automaker; logos belong to their brands and are shown for educational purposes</p>
+    <p>I used Claude Code as a tool to write the scripts, edit the Tableau workbook and review the text. The car thumbnails were generated with Gemini from Wikimedia Commons photos. I chose the topic and the questions, picked the references, guided each round and reviewed the results. Since English is not my native language, the AI also helped me review the grammar and keep the text clear and consistent.</p>
+  </footer>
+
+  <script src="../data.js"></script>
+  <script src="../app.js"></script>
+  <script src="../corrida.js"></script>
+  <script src="../lang.js"></script>
+</body>
+</html>
