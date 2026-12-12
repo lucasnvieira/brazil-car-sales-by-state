@@ -3,7 +3,7 @@
 Qual carro lidera em cada estado do Brasil, mês a mês, e por que Belo Horizonte e Curitiba emplacam muito mais carros do que o tamanho delas sugere?
 
 - **Relatório:** https://lucasnvieira.github.io/brazil-car-sales-by-state/ (em inglês: [/en/](https://lucasnvieira.github.io/brazil-car-sales-by-state/en/))
-- **Painel no Tableau Public:** TABLEAU_PUBLIC_URL
+- **Painel no Tableau Public:** https://public.tableau.com/app/profile/lucas.vieira7949/viz/Best-sellingcarsbystateinBrazil/Brazil
 
 *Best-selling cars by state in Brazil: a Tableau dashboard built on Fenabrave open data, with a bilingual report (Portuguese and English).*
 
