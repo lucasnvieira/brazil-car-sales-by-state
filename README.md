@@ -35,14 +35,6 @@ analysis/
 
 Os dados pertencem às fontes. As logos pertencem às marcas e aparecem com fim educacional. As bandeiras dos estados vêm do Wikimedia Commons (domínio público).
 
-## Reproduzir
-
-```bash
-pip install pandas openpyxl shapely pillow
-python analysis/build_data.py caminho/para/fenabrave_mais_vendidos.xlsx
-# opcional: refaz as imagens da corrida para os líderes do mês
-python analysis/build_data.py caminho/para/fenabrave_mais_vendidos.xlsx --assets pasta_das_miniaturas pasta_das_logos
-```
 
 ## Licença
 
