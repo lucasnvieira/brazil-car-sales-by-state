@@ -25,31 +25,34 @@
   const maior = "SP";                          // the most populous state, the reference a reader knows
   const foraLider2 = Math.round((1 - lider2.unitsLed / lider2.units) * 100);
   const ordinal = i => EN ? `${i}${["st", "nd", "rd"][i - 1] || "th"}` : `${i}º`;
+  // "1 estado" / "2 estados" and "MS, PR e SC" / "MS, PR and SC": the national leader may lead 1 state or 3+
+  const nEstados = n => EN ? (n === 1 ? "1 state" : `${n} states`) : (n === 1 ? "1 estado" : `${n} estados`);
+  const lista = ufs => ufs.length < 2 ? ufs.join("") : `${ufs.slice(0, -1).join(", ")}${EN ? " and " : " e "}${ufs[ufs.length - 1]}`;
 
   const T = EN ? {
     eixo1: "One sign per state led",
     eixo2: "Cars registered in Brazil",
-    estados: n => (n === 1 ? "1 state" : `${n} states`),
+    estados: nEstados,
     fora: "outside the national top 20",
     mil: v => `${fmt(v / 1000)}k`,
     leg1: `<strong>Lap 1:</strong> by states, the ${nome(c0.model)} pulls away, with ${c0.ufs.length} signs, one for each state it leads. On the map, every state counts the same, whatever its size: in ${mesTxt}, ${E[menor].name}${menor === "RR" ? ", in the Amazon and Brazil's least populous state," : ""} registered ${fmt(E[menor].units)} cars; ${E[maior].name}, the most populous state, ${fmt(E[maior].units)}.`,
-    leg2: `<strong>Lap 2:</strong> by cars registered nationwide, the ${nome(lider2.model)} takes the lead and the ${nome(c0.model)} drops to ${ordinal(c0.rank)}. The ${nome(lider2.model)} leads only ${lider2.ufs.length} states (${lider2.ufs.join(" and ")}), but it is in the top 20 of ${lider2.top20 === 27 ? "all 27 states" : lider2.top20 + " states"}: ${foraLider2}% of its registrations come from states it does not lead. The ${c0.ufs.length} states led by the ${nome(c0.model)} add up to ${pct(c0.share)} of the country's registrations.`,
+    leg2: `<strong>Lap 2:</strong> by cars registered nationwide, the ${nome(lider2.model)} takes the lead and the ${nome(c0.model)} drops to ${ordinal(c0.rank)}. The ${nome(lider2.model)} leads only ${nEstados(lider2.ufs.length)} (${lista(lider2.ufs)}), but it is in the top 20 of ${lider2.top20 === 27 ? "all 27 states" : lider2.top20 + " states"}: ${foraLider2}% of its registrations come from states it does not lead. The ${c0.ufs.length} states led by the ${nome(c0.model)} add up to ${pct(c0.share)} of the country's registrations.`,
     nota: `Passenger cars registered in ${mesTxt}, including direct and fleet sales. Source: Fenabrave (top 20 per state and nationwide).`,
     aria: `Race between the models that led at least one state in ${mesTxt}: number of states led, then cars registered in Brazil`,
     tabela: ["Model", "States led", "Cars registered in Brazil"],
-    movel: `The ${nome(c0.model)} leads ${c0.ufs.length} states but ranks ${ordinal(c0.rank)} in cars registered nationwide, where the ${nome(lider2.model)} leads. On the map every state counts the same: in ${mesTxt}, ${E[menor].name}${menor === "RR" ? ", in the Amazon and Brazil's least populous state," : ""} registered ${fmt(E[menor].units)} cars; ${E[maior].name}, the most populous, ${fmt(E[maior].units)}. The ${nome(lider2.model)} leads only ${lider2.ufs.length} states, yet ${foraLider2}% of its registrations come from states it does not lead.`,
+    movel: `The ${nome(c0.model)} leads ${nEstados(c0.ufs.length)} but ranks ${ordinal(c0.rank)} in cars registered nationwide, where the ${nome(lider2.model)} leads. On the map every state counts the same: in ${mesTxt}, ${E[menor].name}${menor === "RR" ? ", in the Amazon and Brazil's least populous state," : ""} registered ${fmt(E[menor].units)} cars; ${E[maior].name}, the most populous, ${fmt(E[maior].units)}. The ${nome(lider2.model)} leads only ${nEstados(lider2.ufs.length)}, yet ${foraLider2}% of its registrations come from states it does not lead.`,
   } : {
     eixo1: "Uma placa por estado liderado",
     eixo2: "Carros emplacados no Brasil",
-    estados: n => (n === 1 ? "1 estado" : `${n} estados`),
+    estados: nEstados,
     fora: "fora do top 20 nacional",
     mil: v => `${fmt(v / 1000)} mil`,
     leg1: `<strong>Volta 1:</strong> em estados, o ${nome(c0.model)} dispara, com ${c0.ufs.length} placas, uma para cada estado que lidera. No mapa, cada estado conta igual, seja qual for o tamanho: em ${mesTxt}, ${E[menor].name} emplacou ${fmt(E[menor].units)} carros; ${E[maior].name}, o estado mais populoso, ${fmt(E[maior].units)}.`,
-    leg2: `<strong>Volta 2:</strong> em carros emplacados no país, o ${nome(lider2.model)} passa à frente e o ${nome(c0.model)} cai para ${ordinal(c0.rank)}. O ${nome(lider2.model)} lidera só ${lider2.ufs.length} estados (${lider2.ufs.join(" e ")}), mas está entre os 20 mais vendidos ${lider2.top20 === 27 ? "de todos os 27 estados" : "de " + lider2.top20 + " estados"}: ${foraLider2}% dos seus emplacamentos vêm de estados onde ele não lidera. Os ${c0.ufs.length} estados do ${nome(c0.model)} somam ${pct(c0.share)} dos emplacamentos do país.`,
+    leg2: `<strong>Volta 2:</strong> em carros emplacados no país, o ${nome(lider2.model)} passa à frente e o ${nome(c0.model)} cai para ${ordinal(c0.rank)}. O ${nome(lider2.model)} lidera só ${nEstados(lider2.ufs.length)} (${lista(lider2.ufs)}), mas está entre os 20 mais vendidos ${lider2.top20 === 27 ? "de todos os 27 estados" : "de " + lider2.top20 + " estados"}: ${foraLider2}% dos seus emplacamentos vêm de estados onde ele não lidera. Os ${c0.ufs.length} estados do ${nome(c0.model)} somam ${pct(c0.share)} dos emplacamentos do país.`,
     nota: `Automóveis emplacados em ${mesTxt}, incluindo vendas diretas e frotas. Fonte: Fenabrave (top 20 de cada estado e do Brasil).`,
     aria: `Corrida entre os modelos que lideraram pelo menos um estado em ${mesTxt}: estados liderados e depois carros emplacados no Brasil`,
     tabela: ["Modelo", "Estados liderados", "Emplacados no Brasil"],
-    movel: `O ${nome(c0.model)} lidera ${c0.ufs.length} estados, mas fica em ${ordinal(c0.rank)} em carros emplacados no país, onde o ${nome(lider2.model)} lidera. No mapa, cada estado conta igual: em ${mesTxt}, ${E[menor].name} emplacou ${fmt(E[menor].units)} carros; ${E[maior].name}, o mais populoso, ${fmt(E[maior].units)}. O ${nome(lider2.model)} lidera só ${lider2.ufs.length} estados, mas ${foraLider2}% dos seus emplacamentos vêm de estados onde ele não lidera.`,
+    movel: `O ${nome(c0.model)} lidera ${nEstados(c0.ufs.length)}, mas fica em ${ordinal(c0.rank)} em carros emplacados no país, onde o ${nome(lider2.model)} lidera. No mapa, cada estado conta igual: em ${mesTxt}, ${E[menor].name} emplacou ${fmt(E[menor].units)} carros; ${E[maior].name}, o mais populoso, ${fmt(E[maior].units)}. O ${nome(lider2.model)} lidera só ${nEstados(lider2.ufs.length)}, mas ${foraLider2}% dos seus emplacamentos vêm de estados onde ele não lidera.`,
   };
   raiz.querySelectorAll("[data-mes]").forEach(e => (e.textContent = mesTxt));
   raiz.querySelector(".corrida-nota").textContent = T.nota;

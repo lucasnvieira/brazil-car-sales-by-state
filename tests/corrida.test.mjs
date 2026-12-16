@@ -192,3 +192,46 @@ test("no computador abrir roda as duas voltas e fechar volta ao início", async 
   assert.equal(p.v1.getAttribute("aria-pressed"), "true");
   assert.equal(p.abrirTopo.focado, true);   // o foco volta para o botão que abriu
 });
+
+// Corrida sintética: o líder nacional ("Lider") lidera `ufsLider`; o "Espalhado" lidera mais estados.
+function corridaSintetica(ufsLider) {
+  const nomes = { SP: "São Paulo", RR: "Roraima", BA: "Bahia", CE: "Ceará", PE: "Pernambuco", PI: "Piauí",
+    MS: "Mato Grosso do Sul", PR: "Paraná", SC: "Santa Catarina", MT: "Mato Grosso" };
+  const espalhado = ["BA", "CE", "PE", "PI", "RR"];
+  const states = Object.fromEntries(Object.entries(nomes).map(([uf, name], i) => [uf, { name, units: 1000 + 100 * i }]));
+  return {
+    month: "2026-12",
+    cars: [
+      { model: "ESPALHADO", maker: "BYD", ufs: espalhado, units: 5000, rank: 4, share: 20.0, top20: 20, unitsLed: 3000, image: "ESPALHADO" },
+      { model: "LIDER", maker: "VW", ufs: ufsLider, units: 9000, rank: 1, share: 30.0, top20: 27, unitsLed: 2700, image: "LIDER" },
+    ],
+    states,
+  };
+}
+
+test("líder nacional com 1 estado: singular nas legendas", async () => {
+  const pt = rodar(corridaSintetica(["SP"]));
+  assert.ok(pt.tabelaLegenda.textContent.includes("O Lider lidera só 1 estado, mas 70% dos seus emplacamentos"),
+    pt.tabelaLegenda.textContent);
+  pt.v2.click();
+  await pausa();
+  assert.ok(pt.legenda.innerHTML.includes("O Lider lidera só 1 estado (SP), mas está entre"), pt.legenda.innerHTML);
+
+  const en = rodar(corridaSintetica(["SP"]), { lang: "en" });
+  assert.ok(en.tabelaLegenda.textContent.includes("The Lider leads only 1 state, yet 70% of its registrations"),
+    en.tabelaLegenda.textContent);
+  en.v2.click();
+  await pausa();
+  assert.ok(en.legenda.innerHTML.includes("The Lider leads only 1 state (SP), but it is in"), en.legenda.innerHTML);
+});
+
+test("líder nacional com 3 estados: lista com vírgula e 'e'", async () => {
+  const pt = rodar(corridaSintetica(["MS", "PR", "SC"]));
+  pt.v2.click();
+  await pausa();
+  assert.ok(pt.legenda.innerHTML.includes("O Lider lidera só 3 estados (MS, PR e SC), mas"), pt.legenda.innerHTML);
+  const en = rodar(corridaSintetica(["MS", "PR", "SC"]), { lang: "en" });
+  en.v2.click();
+  await pausa();
+  assert.ok(en.legenda.innerHTML.includes("The Lider leads only 3 states (MS, PR and SC), but"), en.legenda.innerHTML);
+});
