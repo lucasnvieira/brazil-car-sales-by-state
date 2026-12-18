@@ -1,0 +1,6 @@
+# Dependências dos testes (python -m pytest -q). O relatório em app/ não precisa de Python.
+# Testado com Python 3.10, pandas 2.3, openpyxl 3.1, shapely 2.1 e pytest 9.2.
+pandas>=2,<3
+openpyxl>=3.1
+shapely>=2
+pytest>=8,<10
