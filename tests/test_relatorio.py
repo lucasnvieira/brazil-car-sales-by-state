@@ -101,8 +101,8 @@ def test_frota_fatias_conferem_com_as_unidades():
     for f in D["fleet"]:
         assert f["pop"] == CAP[f["uf"]]["pop"]
         assert len(f["models"]) == 8
-        vendas = [m["state"] for m in f["models"]]
-        assert vendas == sorted(vendas, reverse=True)
+        # A ordem segue o total do ano no estado, que não vai para o data.js: o "state" de cada
+        # modelo soma só os meses em comum com a capital. A ordem é conferida no test_build_data.py.
         for m in f["models"]:
             assert 0 <= m["capital"] <= m["state"], m["model"]
             assert m["share"] == round(m["capital"] / m["state"] * 100, 1), m["model"]
@@ -196,19 +196,20 @@ def test_conferencias_e_caso_de_bh_e_curitiba():
     cwb = FROTA["PR"]
     outros = [cwb[m]["share"] for m in ("ONIX", "POLO", "TERA", "T CROSS")]
     lo, hi = meia_para_cima(min(outros)), meia_para_cima(max(outros))
-    kwid = meia_para_cima(cwb["KWID"]["share"])
+    kwid_en = f"{cwb['KWID']['share']:.1f}"  # o texto cita o Kwid com uma casa decimal
+    kwid_pt = kwid_en.replace(".", ",")
 
     assert f"({milhar_br(mg)} contra {milhar_br(sp)})" in TXT_PT
     assert f"dos 27 estados somam {milhar_br(total)}," in TXT_PT
     assert f"liderou Minas em {argo} dos {n} meses." in TXT_PT
     assert f"tiveram de {meia_para_cima(min(bh))}% a {meia_para_cima(max(bh))}% das unidades emplacadas em BH." in TXT_PT
-    assert f"o Renault Kwid, líder do Paraná, chega a {kwid}%, enquanto Onix, Polo, Tera e T-Cross ficam entre {lo}% e {hi}%." in TXT_PT
+    assert f"o Renault Kwid, líder do Paraná, chega a {kwid_pt}%, enquanto Onix, Polo, Tera e T-Cross ficam entre {lo}% e {hi}%." in TXT_PT
 
     assert f"({mg:,} against {sp:,})" in TXT_EN
     assert f"the 27 states add up to {total:,}," in TXT_EN
     assert f"led Minas Gerais in {argo} of the {n} months." in TXT_EN
     assert f"in Minas Gerais, {meia_para_cima(min(bh))}% to {meia_para_cima(max(bh))}% of the units" in TXT_EN
-    assert f"the Renault Kwid, Paraná's leader, reaches {kwid}%, while the Onix, Polo, Tera and T-Cross stay between {lo}% and {hi}%." in TXT_EN
+    assert f"the Renault Kwid, Paraná's leader, reaches {kwid_en}%, while the Onix, Polo, Tera and T-Cross stay between {lo}% and {hi}%." in TXT_EN
     # o Polo do ranking nacional é o mesmo número citado nas conferências
     polo = next(c for c in D["race"]["cars"] if c["model"] == "POLO")
     assert f"O Polo somado nos 27 estados dá {milhar_br(polo['units'])}" in TXT_PT

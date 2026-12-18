@@ -161,26 +161,28 @@ def test_frota_soma_so_2026_e_pega_os_mais_vendidos_do_estado(dados):
     mg, pr = dados["fleet"]
     assert (mg["uf"], mg["capital"], mg["pop"]) == ("MG", "Belo Horizonte", 10.0)
     assert (pr["uf"], pr["capital"], pr["pop"]) == ("PR", "Curitiba", 15.0)
-    # dez/2025 fica de fora dos dois lados (estado e capital)
+    # dez/2025 fica de fora dos dois lados (estado e capital); do Tracker de MG só entra fevereiro (abaixo)
     assert [(m["model"], m["state"], m["capital"]) for m in mg["models"]] == [
-        ("ARGO", 2300, 2100), ("POLO", 1300, 1100), ("TRACKER", 220, 100)]
+        ("ARGO", 2300, 2100), ("POLO", 1300, 1100), ("TRACKER", 120, 100)]
     assert [m["model"] for m in pr["models"]] == ["KWID", "POLO", "TRACKER"]
     assert [m["share"] for m in pr["models"]] == [95.3, 66.7, 73.8]
 
 
-def test_frota_comportamento_atual_soma_cada_lista_separada(dados):
-    # Retrato do código atual: o Tracker está no top 20 de MG em jan e fev (220), mas no de BH só
-    # em fev (100). O código divide 100 por 220.
-    tracker = dados["fleet"][0]["models"][2]
-    assert tracker["share"] == round(100 / 220 * 100, 1) == 45.5
-
-
-@pytest.mark.xfail(strict=True, reason="bug 1 do raio-x: o código não cruza os meses das duas listas, "
-                                       "como dizem o comentário (linha 43) e a legenda publicada")
 def test_frota_soma_so_meses_em_que_o_modelo_esta_nas_duas_listas(dados):
-    # O que o comentário e a legenda descrevem: só fevereiro entra, 100 de 120.
+    # O Tracker está no top 20 de MG em janeiro (100) e fevereiro (120), mas no de BH só em
+    # fevereiro (100). Como diz a legenda, só fevereiro entra: 100 de 120.
     tracker = dados["fleet"][0]["models"][2]
-    assert tracker["share"] == round(100 / 120 * 100, 1)
+    assert (tracker["state"], tracker["capital"], tracker["share"]) == (120, 100, round(100 / 120 * 100, 1))
+
+
+def test_frota_ordena_pelo_total_do_ano_no_estado(tmp_path):
+    # Sem o Kwid de Curitiba em janeiro, só fevereiro entra na fatia dele (410 de 430), e o número
+    # mostrado fica abaixo do Polo (450). A ordem segue o total do ano no estado: 850 do Kwid.
+    cidades = [c for c in CIDADE_TOP20 if c[:4] != (2026, 1, "Curitiba", "KWID")]
+    pr = rodar(tmp_path, cidade_top20=cidades)[0]["fleet"][1]
+    assert [(m["model"], m["state"], m["capital"]) for m in pr["models"]] == [
+        ("KWID", 430, 410), ("POLO", 450, 300), ("TRACKER", 420, 310)]
+    assert pr["models"][0]["share"] == round(410 / 430 * 100, 1)
 
 
 def test_mapa_usa_o_ultimo_mes_e_mantem_norte_para_cima(dados):
