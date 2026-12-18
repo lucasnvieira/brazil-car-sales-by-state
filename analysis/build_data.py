@@ -45,13 +45,15 @@ cities = pd.read_excel(xlsx, "cidade_top20")
 pop_share = {r.uf: round(r.popshare, 1) for r in cap.itertuples()}
 fleet = []
 for uf, capital in [("MG", "Belo Horizonte"), ("PR", "Curitiba")]:
-    st = states[(states.uf == uf) & (states.ano == 2026)].groupby("modelo").emplacamentos.sum()
-    ct = cities[(cities.cidade == capital) & (cities.ano == 2026)].groupby("modelo").emplacamentos.sum()
-    top = st.sort_values(ascending=False).head(8)
+    st = states[(states.uf == uf) & (states.ano == 2026)].groupby(["modelo", "mes"]).emplacamentos.sum()
+    ct = cities[(cities.cidade == capital) & (cities.ano == 2026)].groupby(["modelo", "mes"]).emplacamentos.sum()
+    both = pd.concat([st.rename("state"), ct.rename("capital")], axis=1, join="inner").groupby(level="modelo").sum()
+    top = st.groupby(level="modelo").sum().sort_values(ascending=False).head(8)  # order: the year's state total
     fleet.append({
         "uf": uf, "capital": capital, "pop": pop_share[uf],
-        "models": [{"model": m, "state": int(v), "capital": int(ct.get(m, 0)), "share": round(ct.get(m, 0) / v * 100, 1)}
-                   for m, v in top.items()],
+        "models": [{"model": m, "state": int(both.state.get(m, 0)), "capital": int(both.capital.get(m, 0)),
+                    "share": round(both.capital[m] / both.state[m] * 100, 1) if m in both.index else 0.0}
+                   for m in top.index],
     })
 
 # 4. Cover map: same encoding as the dashboard's Brasil map, for the latest month.
