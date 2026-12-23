@@ -287,3 +287,14 @@ def test_toda_miniatura_tem_credito_e_todo_lugar_tem_bandeira():
     creditos = re.findall(r"\[([^\]]+)\]\(https://commons\.wikimedia\.org/", README)
     assert {re.sub("[^A-Z0-9]", "_", m) for m in creditos} == {f.stem for f in (APP / "explorar" / "carros").iterdir()}
     assert {f.stem for f in (APP / "explorar" / "bandeiras").iterdir()} == {e["uf"] for e in PAINEL["estados"]} | {"BR"}
+
+
+@pytest.mark.parametrize("pagina", ["index.html", "explorar/index.html", "en/index.html", "en/explore/index.html"])
+def test_imagem_de_previa(pagina):
+    """A prévia do link (og:image) aponta para um PNG que existe em app/, em 1200x630."""
+    base = "https://lucasnvieira.github.io/brazil-car-sales-by-state/"
+    html = (APP / pagina).read_text(encoding="utf-8")
+    url = re.search(r'<meta property="og:image" content="([^"]+)">', html).group(1)
+    assert url.startswith(base)
+    png = (APP / url.removeprefix(base)).read_bytes()
+    assert (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")) == (1200, 630)
