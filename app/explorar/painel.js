@@ -13,8 +13,7 @@ const T = EN ? {
   barrasNota: "States led by Chinese brands in each month. Click a bar to change the month.",
   barra: (m, n) => `${m}\n${n} of 27 states led by Chinese brands`,
   voltar: "← Back to the leaders", onde: "Place", estado: "State", escolher: "Choose a state", ver: "View",
-  porMarca: "States led by each brand", ondeMais: "States with the most registrations",
-  parte: (p) => `${p < .01 ? "under 1%" : Math.round(p * 100) + "%"} of its total in Brazil`,
+  porMarca: "States led by each brand", ondeMais: "States with the most registrations", doBrasil: " (% of Brazil)",
   ranking: "Ranking", evolucao: "Top 3 over time", historico: "History",
   explica: {
     ranking: "Bar: cars registered in the month. On the right, the change in position from the previous month.",
@@ -44,8 +43,7 @@ const T = EN ? {
   barrasNota: "Estados liderados por marcas chinesas em cada mês. Clique em uma barra para mudar o mês.",
   barra: (m, n) => `${m}\n${n} de 27 estados liderados por marcas chinesas`,
   voltar: "← Voltar aos líderes", onde: "Lugar", estado: "Estado", escolher: "Escolher um estado", ver: "Forma de ver",
-  porMarca: "Estados liderados por marca", ondeMais: "Estados com mais emplacamentos",
-  parte: (p) => `${p < .01 ? "menos de 1%" : Math.round(p * 100) + "%"} do total dele no Brasil`,
+  porMarca: "Estados liderados por marca", ondeMais: "Estados com mais emplacamentos", doBrasil: " (% do Brasil)",
   ranking: "Ranking", evolucao: "Evolução do top 3", historico: "Histórico",
   explica: {
     ranking: "Barra: emplacamentos no mês. À direita, a mudança de posição em relação ao mês anterior.",
@@ -385,10 +383,10 @@ function tabelaMarcas() {
 }
 function tabelaEstados(onde) {
   const total = posicao("BR", S.mes, S.modelo)?.n;
-  tabela(T.ondeMais, onde.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([x, n]) => [
+  tabela(T.ondeMais + (total ? T.doBrasil : ""), onde.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([x, n]) => [
     el("img", { src: arq(`bandeiras/${x.uf}.webp`), alt: "", width: 28, height: 20 }),
     el("span", { textContent: x.nome }), el("b", { textContent: num(n) }),
-    el("span", { className: "parte", textContent: total ? T.parte(n / total) : "" }),
+    el("span", { className: "parte", textContent: !total ? "" : n / total < .01 ? "<1%" : `${Math.round(n / total * 100)}%` }),
   ]));
 }
 

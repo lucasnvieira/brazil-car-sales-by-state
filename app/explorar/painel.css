@@ -82,6 +82,7 @@
   #x-legenda li:has(.parte) { grid-template-columns: 28px 136px 48px minmax(0, 1fr); }
   #x-legenda b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
   #x-legenda .selo { width: 23px; height: 23px; border-radius: 50%; overflow: hidden; }
+  #x-legenda ul:has(li:nth-child(8)) .selo { width: 21px; height: 21px; }
   #x-legenda .selo img { display: block; width: 100%; height: 100%; }
   #x-legenda .pontos { display: flex; flex-wrap: wrap; gap: 4px; }
   #x-legenda .pontos i { width: 12px; height: 12px; border-radius: 50%; background: currentColor; cursor: pointer; }
