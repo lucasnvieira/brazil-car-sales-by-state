@@ -1,9 +1,10 @@
 // Opens the state panel in a dialog over the report. Its styles, numbers and pictures load on the first opening only.
-// The address (#explorar, or #explorar-MG-2026-11-ranking) opens it directly, and the browser's Back button closes it.
+// The address (#explorar, or #explorar-MG-2026-11-ranking; #explore in English) opens it directly, and the browser's Back button closes it.
 (function () {
   const dialogo = document.getElementById("explorar-dialogo");
   const base = dialogo.dataset.base;
-  const naHora = () => location.hash.startsWith("#explorar");
+  const ancora = document.documentElement.lang.startsWith("en") ? "#explore" : "#explorar";
+  const naHora = () => /^#explor(ar|e)(-|$)/.test(location.hash);   // both words work on both pages, so old links stay valid
   let carregado = null, empurrado = false, botao = null;
 
   const css = () => new Promise((ok, erro) => {
@@ -44,7 +45,7 @@
     if (ev.ctrlKey || ev.metaKey || ev.shiftKey) return;   // the reader asked for another tab
     ev.preventDefault();
     botao = a;
-    try { history.pushState(null, "", "#explorar"); empurrado = true; } catch (e) { /* opens anyway */ }
+    try { history.pushState(null, "", ancora); empurrado = true; } catch (e) { /* opens anyway */ }
     abre();
   }));
   dialogo.querySelector(".explorar-fechar").addEventListener("click", () => dialogo.close());
