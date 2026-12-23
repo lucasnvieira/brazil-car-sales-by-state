@@ -33,7 +33,7 @@ app/explorar/        painel que abre dentro do relatório; dados.json vem de ana
 - **Fenabrave:** mais vendidos por estado e cidade, dados regionais e Informativo mensal de emplacamentos (https://www.fenabrave.org.br).
 - **IBGE:** Censo Demográfico 2022, população por município e estado; API de malhas, contorno dos estados no mapa da capa (`analysis/ibge_uf_minima.geojson`).
 
-Os dados pertencem às fontes. As logos pertencem às marcas e aparecem com fim educacional. As bandeiras dos estados vêm do Wikimedia Commons (domínio público).
+Os dados pertencem às fontes. As logos pertencem às marcas e aparecem com fim educacional. As bandeiras dos estados vêm do Wikimedia Commons (domínio público) e a do Brasil, do flag-icons (licença MIT). Os autores e as licenças das fotos de referência das miniaturas estão em `app/explorar/creditos.json`.
 
 ## Créditos das fotos
 
@@ -94,6 +94,6 @@ A Tableau dashboard and a bilingual report built on Fenabrave open data (the Bra
 
 Figures are registrations, including direct and fleet sales, not only retail. Fenabrave publishes only the top 20 models of each state and city.
 
-**Data sources:** Fenabrave (best sellers by state and city, regional data, monthly registration report) and IBGE (2022 census population, state boundaries). The data belongs to the sources; brand logos belong to the brands and appear for educational purposes; state flags come from Wikimedia Commons (public domain). Code under the MIT license.
+**Data sources:** Fenabrave (best sellers by state and city, regional data, monthly registration report) and IBGE (2022 census population, state boundaries). The data belongs to the sources; brand logos belong to the brands and appear for educational purposes; state flags come from Wikimedia Commons (public domain) and the flag of Brazil from flag-icons (MIT license). Authors and licenses of the reference photos are in `app/explorar/creditos.json`. Code under the MIT license.
 
 **Use of AI:** I used Claude Code as a tool to write the scripts, edit the Tableau file and review the text. The car thumbnails, the sign and the checkered flag in the animation were generated with Gemini, starting from Wikimedia Commons photos. I chose the topic and the questions, picked the references, guided each round and reviewed the results.

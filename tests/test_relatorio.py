@@ -277,3 +277,11 @@ def test_painel_tem_a_miniatura_de_todo_top_3():
     top3 = {PAINEL["modelos"][i][0] for e in PAINEL["estados"] + [PAINEL["brasil"]] for lista in e["listas"] for i in lista[:6:2]}
     faltando = [m for m in top3 if not (APP / "explorar" / "carros" / f"{re.sub('[^A-Z0-9]', '_', m)}.webp").is_file()]
     assert not faltando, faltando
+
+
+def test_toda_miniatura_tem_credito_e_todo_lugar_tem_bandeira():
+    creditos = json.loads((APP / "explorar" / "creditos.json").read_text(encoding="utf-8"))
+    assert {re.sub("[^A-Z0-9]", "_", m) for m in creditos} == {f.stem for f in (APP / "explorar" / "carros").iterdir()}
+    for m, (autor, licenca, _, pagina) in creditos.items():
+        assert autor and licenca and pagina.startswith("https://commons.wikimedia.org/"), m
+    assert {f.stem for f in (APP / "explorar" / "bandeiras").iterdir()} == {e["uf"] for e in PAINEL["estados"]} | {"BR"}

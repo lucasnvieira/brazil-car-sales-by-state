@@ -31,6 +31,8 @@ const T = EN ? {
   ajuda: "Click a state on the map or a model in the list to filter.",
   zero: "No data does not mean zero.", zeroTexto: " Fenabrave only publishes the 20 best-selling models. For a model outside the list, we only know that it did not pass the 20th place.",
   fonte: "Source: Fenabrave, passenger cars registered, including direct and fleet sales. State boundaries: IBGE.",
+  imagens: "Car thumbnails: generated with Gemini from Wikimedia Commons photos. State flags: Wikimedia Commons (public domain); flag of Brazil: flag-icons (MIT license).",
+  autores: "Authors and licenses of the photos", semAutores: "The list did not load. Close it and open it again.",
 } : {
   meses: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
   mesesLongos: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
@@ -58,6 +60,8 @@ const T = EN ? {
   ajuda: "Clique em um estado do mapa ou em um modelo da lista para filtrar.",
   zero: "Sem dado não é zero.", zeroTexto: " A Fenabrave só publica os 20 modelos mais emplacados. Fora da lista, sabemos apenas que o modelo não passou do 20º colocado.",
   fonte: "Fonte: Fenabrave, emplacamentos de automóveis, com vendas diretas e frotas. Malha dos estados: IBGE.",
+  imagens: "Miniaturas dos carros: geradas com o Gemini a partir de fotos do Wikimedia Commons. Bandeiras dos estados: Wikimedia Commons (domínio público); a do Brasil, flag-icons (licença MIT).",
+  autores: "Autores e licenças das fotos", semAutores: "A lista não carregou. Feche e abra de novo.",
 };
 const PAGINA = `
   <p class="nota">${T.ajuda}</p>
@@ -90,7 +94,7 @@ const PAGINA = `
         <span class="escolha" id="x-lugar-uf"><select id="x-uf" aria-label="${T.estado}"><option value="" hidden>${T.escolher}</option></select></span>
       </div>
       <div class="lider">
-        <div><h3 id="x-t-estado"></h3><p id="x-frase"></p></div>
+        <div><h3 class="com-bandeira"><img id="x-bandeira" alt="" width="42" height="30"><span id="x-t-estado"></span></h3><p id="x-frase"></p></div>
         <img id="x-carro" class="carro" alt="" width="200" height="100">
       </div>
       <div class="formas" role="group" aria-label="${T.ver}">
@@ -102,7 +106,8 @@ const PAGINA = `
       <div id="x-vista"></div>
     </section>
   </div>
-  <div class="rodape-painel nota"><p><strong>${T.zero}</strong>${T.zeroTexto}</p><p>${T.fonte}</p></div>
+  <div class="rodape-painel nota"><p><strong>${T.zero}</strong>${T.zeroTexto}</p><p>${T.fonte}</p><p>${T.imagens}</p>
+    <details id="x-creditos"><summary>${T.autores}</summary><ul></ul></details></div>
   <div id="x-dica" role="tooltip" hidden></div>`;
 const CORES = { VW: "var(--vw)", BYD: "var(--byd)", Hyundai: "var(--hyundai)", Fiat: "var(--fiat)", Chevrolet: "var(--chevrolet)", Toyota: "var(--toyota)", Geely: "var(--geely)", Renault: "var(--renault)" };   // from style.css, with the dark theme
 const CINZA = "var(--sem-cor)";
@@ -370,6 +375,7 @@ function desenha() {
   $("antes").disabled = S.mes === 0;
   $("depois").disabled = S.mes === D.meses.length - 1;
   $("uf").value = S.uf === "BR" ? "" : S.uf;
+  if ($("bandeira").dataset.uf !== S.uf) Object.assign($("bandeira"), { src: arq(`bandeiras/${S.uf}.webp`) }).dataset.uf = S.uf;
   $("t-estado").textContent = `${e.nome}, ${m}`;
   $("frase").textContent = T.frase(nome(lider), marcaTexto(lider), num(l[1]), num(l[1] - l[3]), nome(l[2])) + (e.totais ? T.total(num(e.totais[S.mes])) : "");
   $("carro").hidden = S.forma === "evolucao";   // that view already shows the cars
@@ -388,6 +394,25 @@ function leEndereco() {
   if (E[uf]) S.uf = uf;
   if (D.meses.includes(mes)) S.mes = D.meses.indexOf(mes);
   if (Object.hasOwn(formas, forma)) S.forma = forma;
+}
+
+// Authors and licenses of the photos behind the thumbnails: loaded when the reader opens the list.
+async function mostraCreditos() {
+  const ul = $("creditos").querySelector("ul");
+  if (!$("creditos").open || ul.querySelector("a")) return;
+  try {
+    const creditos = await (await fetch(arq("creditos.json"))).json();
+    ul.replaceChildren();
+    for (const [carro, [autor, licenca, urlLicenca, pagina]] of Object.entries(creditos)) {
+      const li = el("li", {}, ul);
+      el("a", { href: pagina, textContent: carro }, li);
+      li.append(`: ${autor}, `);
+      if (urlLicenca) el("a", { href: urlLicenca, textContent: licenca }, li);
+      else li.append(licenca);
+    }
+  } catch (e) {
+    ul.textContent = T.semAutores;
+  }
 }
 
 // ---------- called by abrir.js ----------
@@ -424,6 +449,7 @@ window.montaExplorar = async (caixa, pasta) => {
   raiz.querySelectorAll("[data-forma]").forEach((b) => b.addEventListener("click", () => muda({ forma: b.dataset.forma })));
   $("carro").addEventListener("error", () => { $("carro").style.visibility = "hidden"; });
   $("carro").addEventListener("load", () => { $("carro").style.visibility = ""; });
+  $("creditos").addEventListener("toggle", mostraCreditos);
   montaMapa();
   montaMeses();
 };
