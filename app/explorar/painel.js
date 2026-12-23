@@ -276,9 +276,9 @@ const formas = {
         b.muda = el("span", { className: "muda" }, b);
         b.addEventListener("click", () => escolheModelo(i));
       }
-      b.style.transform = `translateY(${(p - 1) * 32}px)`;
+      b.style.transform = `translateY(${(p - 1) * 100}%)`;   // in %, because the browser zoom would animate a distance in px
       b.pos.textContent = p;
-      b.i.style.width = `calc((100% - 52px) * ${n / l[1]})`;
+      b.i.style.width = `${n / l[1] * 100}%`;
       b.n.textContent = num(n);
       const a = S.mes ? posicao(S.uf, S.mes - 1, i) : null;
       b.muda.textContent = !S.mes ? "" : !a ? T.entrou : a.p === p ? "=" : a.p > p ? `▲ ${a.p - p}` : `▼ ${p - a.p}`;
