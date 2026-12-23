@@ -32,7 +32,7 @@ const T = EN ? {
   zero: "No data does not mean zero.", zeroTexto: " Fenabrave only publishes the 20 best-selling models. For a model outside the list, we only know that it did not pass the 20th place.",
   fonte: "Source: Fenabrave, passenger cars registered, including direct and fleet sales. State boundaries: IBGE.",
   imagens: "Car thumbnails: generated with Gemini from Wikimedia Commons photos. State flags: Wikimedia Commons (public domain); flag of Brazil: flag-icons (MIT license).",
-  autores: "Authors and licenses of the photos", semAutores: "The list did not load. Close it and open it again.",
+  autores: "Photo authors and licenses",
 } : {
   meses: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
   mesesLongos: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
@@ -61,7 +61,7 @@ const T = EN ? {
   zero: "Sem dado não é zero.", zeroTexto: " A Fenabrave só publica os 20 modelos mais emplacados. Fora da lista, sabemos apenas que o modelo não passou do 20º colocado.",
   fonte: "Fonte: Fenabrave, emplacamentos de automóveis, com vendas diretas e frotas. Malha dos estados: IBGE.",
   imagens: "Miniaturas dos carros: geradas com o Gemini a partir de fotos do Wikimedia Commons. Bandeiras dos estados: Wikimedia Commons (domínio público); a do Brasil, flag-icons (licença MIT).",
-  autores: "Autores e licenças das fotos", semAutores: "A lista não carregou. Feche e abra de novo.",
+  autores: "Autores e licenças das fotos",
 };
 const PAGINA = `
   <p class="nota">${T.ajuda}</p>
@@ -106,8 +106,7 @@ const PAGINA = `
       <div id="x-vista"></div>
     </section>
   </div>
-  <div class="rodape-painel nota"><p><strong>${T.zero}</strong>${T.zeroTexto}</p><p>${T.fonte}</p><p>${T.imagens}</p>
-    <details id="x-creditos"><summary>${T.autores}</summary><ul></ul></details></div>
+  <div class="rodape-painel nota"><p><strong>${T.zero}</strong>${T.zeroTexto}</p><p>${T.fonte}</p><p>${T.imagens} <a href="https://github.com/lucasnvieira/brazil-car-sales-by-state#cr%C3%A9ditos-das-fotos">${T.autores}</a>.</p></div>
   <div id="x-dica" role="tooltip" hidden></div>`;
 const CORES = { VW: "var(--vw)", BYD: "var(--byd)", Hyundai: "var(--hyundai)", Fiat: "var(--fiat)", Chevrolet: "var(--chevrolet)", Toyota: "var(--toyota)", Geely: "var(--geely)", Renault: "var(--renault)" };   // from style.css, with the dark theme
 const CINZA = "var(--sem-cor)";
@@ -188,6 +187,8 @@ function montaMapa() {
     const i = S.modelo ?? E[e.uf].listas[S.mes][0];
     return `${e.nome}\n${nome(i)} (${marcaTexto(i)}): ${situacao(e.uf, S.mes, i)}`;
   };
+  // The lines come first, so the map covers them: each one shows only from the coast to its disc.
+  for (const e of D.estados) if (e.ext) e.linha = svg("line", { x1: e.ax, y1: e.ay, x2: e.x, y2: e.y }, mapa);
   for (const e of D.estados) {
     e.path = svg("path", { d: e.d }, mapa);
     botao(e.path, () => escolheUf(e.uf));
@@ -199,12 +200,14 @@ function montaMapa() {
   D.halo = svg("path", { class: "halo" }, mapa);
   D.contorno = svg("path", { class: "escolhido" }, mapa);
   mapa.append(foco);
-  for (const e of D.estados) if (e.ext) e.linha = svg("line", { x1: e.ax, y1: e.ay, x2: e.x, y2: e.y }, mapa);
+  // Inside the border, the logo lies on the state and lets the click through to it. Only the small states of the coast,
+  // whose logo is out at sea, have a disc of their own.
   for (const e of D.estados) {
-    const g = svg("g", { class: "uf" }, mapa);
-    e.disco = svg("circle", { cx: e.x, cy: e.y, r: e.r }, g);
+    const g = svg("g", { class: e.ext ? "uf fora" : "uf" }, mapa);
+    e.disco = svg("circle", { cx: e.x, cy: e.y, r: e.ext ? e.r : 10 }, g);
     e.logo = svg("image", { x: e.x - e.r, y: e.y - e.r, width: 2 * e.r, height: 2 * e.r }, g);
     e.numero = svg("text", { x: e.x, y: e.y }, g);
+    if (!e.ext) continue;
     g.addEventListener("click", () => escolheUf(e.uf));
     comDica(g, texto(e));
   }
@@ -215,16 +218,14 @@ function pintaMapa() {
     const lider = e.listas[S.mes][0];
     const i = S.modelo ?? lider;
     const r = posicao(e.uf, S.mes, i);
-    const c = r ? cor(i) : "url(#x-falta)";
-    e.path.style.fill = c;
-    e.path.style.opacity = S.modelo === null || !r ? 1 : Math.max(.3, 1 - (r.p - 1) * .037);
+    // A lower position gets a lighter color, mixed with the background: a see-through state would show the lines behind it.
+    const forca = r && S.modelo !== null ? Math.max(30, 100 - (r.p - 1) * 3.7) : 100;
+    e.path.style.fill = !r ? "url(#x-falta)" : forca === 100 ? cor(i) : `color-mix(in srgb, ${cor(i)} ${forca}%, var(--superficie))`;
     e.disco.style.fill = S.modelo !== null && r ? "var(--superficie)" : cor(i);
-    e.disco.style.display = r ? "" : "none";
+    e.disco.style.display = r && (e.ext || S.modelo !== null) ? "" : "none";
     e.linha?.classList.toggle("sem", !r);
     e.disco.classList.toggle("contorno", S.modelo !== null);
-    // The Federal District is smaller than its number: there the disc grows, and takes the outline when chosen.
-    e.disco.setAttribute("r", S.modelo === null ? e.r : Math.max(e.r, 10));
-    e.disco.classList.toggle("da-vez", S.modelo !== null && e.r < 10 && e.uf === S.uf);
+    e.disco.classList.toggle("da-vez", e.uf === S.uf && (e.ext || e.r < 10));   // these are too small for the outline alone
     const logo = S.modelo === null && COM_LOGO.has(marca(i));
     e.logo.style.display = logo ? "" : "none";
     if (logo) e.logo.setAttribute("href", arq(`logos/${marca(i).replace("ë", "e").replace(/ /g, "_")}.png`));
@@ -396,25 +397,6 @@ function leEndereco() {
   if (Object.hasOwn(formas, forma)) S.forma = forma;
 }
 
-// Authors and licenses of the photos behind the thumbnails: loaded when the reader opens the list.
-async function mostraCreditos() {
-  const ul = $("creditos").querySelector("ul");
-  if (!$("creditos").open || ul.querySelector("a")) return;
-  try {
-    const creditos = await (await fetch(arq("creditos.json"))).json();
-    ul.replaceChildren();
-    for (const [carro, [autor, licenca, urlLicenca, pagina]] of Object.entries(creditos)) {
-      const li = el("li", {}, ul);
-      el("a", { href: pagina, textContent: carro }, li);
-      li.append(`: ${autor}, `);
-      if (urlLicenca) el("a", { href: urlLicenca, textContent: licenca }, li);
-      else li.append(licenca);
-    }
-  } catch (e) {
-    ul.textContent = T.semAutores;
-  }
-}
-
 // ---------- called by abrir.js ----------
 window.montaExplorar = async (caixa, pasta) => {
   base = pasta;
@@ -449,7 +431,6 @@ window.montaExplorar = async (caixa, pasta) => {
   raiz.querySelectorAll("[data-forma]").forEach((b) => b.addEventListener("click", () => muda({ forma: b.dataset.forma })));
   $("carro").addEventListener("error", () => { $("carro").style.visibility = "hidden"; });
   $("carro").addEventListener("load", () => { $("carro").style.visibility = ""; });
-  $("creditos").addEventListener("toggle", mostraCreditos);
   montaMapa();
   montaMeses();
 };

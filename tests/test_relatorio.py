@@ -280,8 +280,6 @@ def test_painel_tem_a_miniatura_de_todo_top_3():
 
 
 def test_toda_miniatura_tem_credito_e_todo_lugar_tem_bandeira():
-    creditos = json.loads((APP / "explorar" / "creditos.json").read_text(encoding="utf-8"))
+    creditos = re.findall(r"\[([^\]]+)\]\(https://commons\.wikimedia\.org/", README)
     assert {re.sub("[^A-Z0-9]", "_", m) for m in creditos} == {f.stem for f in (APP / "explorar" / "carros").iterdir()}
-    for m, (autor, licenca, _, pagina) in creditos.items():
-        assert autor and licenca and pagina.startswith("https://commons.wikimedia.org/"), m
     assert {f.stem for f in (APP / "explorar" / "bandeiras").iterdir()} == {e["uf"] for e in PAINEL["estados"]} | {"BR"}
