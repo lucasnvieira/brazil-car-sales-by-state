@@ -62,7 +62,7 @@ const brandName = (b) => (b === "Outras" ? T.others : b === "VW" ? "Volkswagen" 
 // so their growth reads from the baseline; the line marks all states led by any Chinese brand.
 function leaders(container) {
   const order = ["BYD", "Geely", "VW", "Hyundai", "Fiat", "Chevrolet", "Toyota", "Renault", "Outras"];
-  const W = 720, H = 320, m = { t: 14, r: 12, b: 40, l: 34 };
+  const W = 720, H = 320, m = { t: 14, r: 76, b: 40, l: 34 };
   const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": T.leadersAria }, container);
   const n = D.months.length;
   const bw = (W - m.l - m.r) / n;
@@ -77,8 +77,12 @@ function leaders(container) {
     for (const b of order) {
       const v = mo.counts[b] || 0;
       if (!v) continue;
-      const r = svg("rect", { x, y: y(acc + v), width: bw - 4, height: y(acc) - y(acc + v), class: `m-${b}` }, root);
+      const r = svg("rect", { x, y: y(acc + v), width: bw - 4, height: Math.max(1, y(acc) - y(acc + v) - 1.5), class: `m-${b}` }, root);
       tip(r, `${label(mo.month)} · ${T.ledBy(brandName(b), v)}`);
+      // Brand names beside the last bar, so the chart does not depend on color alone.
+      if (i === n - 1) {
+        svg("text", { x: x + bw + 2, y: (y(acc) + y(acc + v)) / 2 + 4, class: "rotulo-linha" }, root).textContent = brandName(b);
+      }
       acc += v;
     }
     const [yr, mm] = mo.month.split("-");
