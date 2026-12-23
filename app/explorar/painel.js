@@ -13,6 +13,7 @@ const T = EN ? {
   barrasNota: "States led by Chinese brands in each month. Click a bar to change the month.",
   barra: (m, n) => `${m}\n${n} of 27 states led by Chinese brands`,
   voltar: "← Back to the leaders", onde: "Place", estado: "State", escolher: "Choose a state", ver: "View",
+  porMarca: "States led by each brand", ondeMais: "Most registrations, among the states where it is in the top 20",
   ranking: "Ranking", evolucao: "Top 3 over time", historico: "History",
   explica: {
     ranking: "Bar: cars registered in the month. On the right, the change in position from the previous month.",
@@ -42,6 +43,7 @@ const T = EN ? {
   barrasNota: "Estados liderados por marcas chinesas em cada mês. Clique em uma barra para mudar o mês.",
   barra: (m, n) => `${m}\n${n} de 27 estados liderados por marcas chinesas`,
   voltar: "← Voltar aos líderes", onde: "Lugar", estado: "Estado", escolher: "Escolher um estado", ver: "Forma de ver",
+  porMarca: "Estados liderados por marca", ondeMais: "Mais emplacamentos, entre os estados em que está no top 20",
   ranking: "Ranking", evolucao: "Evolução do top 3", historico: "Histórico",
   explica: {
     ranking: "Barra: emplacamentos no mês. À direita, a mudança de posição em relação ao mês anterior.",
@@ -280,7 +282,9 @@ const formas = {
       b.i.style.width = `${n / l[1] * 100}%`;
       b.n.textContent = num(n);
       const a = S.mes ? posicao(S.uf, S.mes - 1, i) : null;
-      b.muda.textContent = !S.mes ? "" : !a ? T.entrou : a.p === p ? "=" : a.p > p ? `▲ ${a.p - p}` : `▼ ${p - a.p}`;
+      const mudou = a && a.p - p;
+      b.muda.classList.toggle("entrou", !a);
+      b.muda.replaceChildren(...!S.mes ? [] : !a ? [T.entrou] : [mudou ? mudou > 0 ? "▲" : "▼" : "=", mudou ? Math.abs(mudou) : ""].map((t) => el("span", { textContent: t })));
       b.classList.toggle("marcado", S.modelo === i);
       b.setAttribute("aria-pressed", S.modelo === i);
       agora.set(i, b);
@@ -349,26 +353,43 @@ const formas = {
   },
 };
 
+// Under the map: the brands with the states each one leads, which is also the key to the colors, or the best states of
+// the chosen model. The rows share the same height, so the card keeps its size from month to month.
+function legendaEmBarras(titulo, linhas) {
+  const caixa = $("legenda");
+  caixa.replaceChildren();
+  if (!linhas.length) return;
+  el("p", { textContent: titulo }, caixa);
+  const ul = el("ul", {}, caixa);
+  for (const [rotulo, n, fundo] of linhas) {
+    const li = el("li", {}, ul);
+    el("span", { textContent: rotulo, title: rotulo }, li);
+    const i = el("i", {}, el("span", { className: "trilho" }, li));
+    i.style.width = `${n / linhas[0][1] * 100}%`;
+    i.style.background = fundo;
+    el("b", { textContent: num(n) }, li);
+  }
+}
+
 function desenha() {
   const m = rotulo(D.meses[S.mes]), e = E[S.uf], l = e.listas[S.mes], lider = l[0];
   dica.hidden = true;
   pintaMapa();
   D.barras.forEach((b, k) => b.setAttribute("aria-pressed", k === S.mes));
-  const resumo = $("resumo"), legenda = $("legenda");
-  resumo.replaceChildren(); legenda.replaceChildren();
+  const resumo = $("resumo");
+  resumo.replaceChildren();
   if (S.modelo === null) {
     $("t-brasil").textContent = T.lideram(m);
     const [quantos, resto] = T.chinesas(D.chinesas[S.mes]);
     resumo.append(el("strong", { textContent: quantos }), resto);
     const conta = {};
     for (const x of D.estados) { const b = marca(x.listas[S.mes][0]); const c = CORES[b] ? b : "Outras"; conta[c] = (conta[c] || 0) + 1; }
-    for (const [b, n] of Object.entries(conta).sort((a, b) => (a[0] === "Outras") - (b[0] === "Outras") || b[1] - a[1])) {
-      const s = el("span", {}, legenda);
-      el("i", {}, s).style.background = CORES[b] || CINZA;
-      s.append(`${b === "Outras" ? T.outras : b} ${n}`);
-    }
+    legendaEmBarras(T.porMarca, Object.entries(conta).sort((a, b) => (a[0] === "Outras") - (b[0] === "Outras") || b[1] - a[1])
+      .map(([b, n]) => [b === "Outras" ? T.outras : b, n, CORES[b] || CINZA]));
   } else {
-    const n = D.estados.filter((x) => posicao(x.uf, S.mes, S.modelo)).length;
+    const onde = D.estados.map((x) => [x.nome, posicao(x.uf, S.mes, S.modelo)?.n]).filter((x) => x[1]);
+    const n = onde.length;
+    legendaEmBarras(T.ondeMais, onde.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([uf, q]) => [uf, q, cor(S.modelo)]));
     $("t-brasil").textContent = T.ondeEsta(nome(S.modelo), m);
     resumo.textContent = T.emQuantos(n);
   }

@@ -50,7 +50,8 @@
   #x-barras span { display: block; background: var(--chinesa-fraca); border-radius: 3px 3px 0 0; }
   #x-barras button:hover span, #x-barras [aria-pressed=true] span { background: var(--chinesa); }
 
-  .colunas-painel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+  .colunas-painel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; }
+  .brasil { display: flex; flex-direction: column; }
   #x-resumo strong { color: var(--chinesa); }
   .brasil h3, .brasil #x-resumo { min-height: 1.15em; }
 
@@ -71,8 +72,16 @@
   #x-mapa .sem { display: none; }
   #x-mapa line { stroke: var(--contorno); stroke-width: .8; pointer-events: none; }
   #x-mapa text { font: 600 13px var(--fonte-texto); text-anchor: middle; dominant-baseline: central; fill: var(--texto); pointer-events: none; }
-  #x-legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; min-height: 44px; align-items: center; }
-  #x-legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  /* The legend is a small bar chart. It takes the height left beside the ranking, so both cards end together. */
+  #x-legenda { padding-top: 12px; font-size: 14px; }
+  #x-legenda p { margin: 0 0 6px; font-weight: 600; }
+  #x-legenda ul { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: minmax(22px, 30px); height: 184px; }
+  .brasil:has(#x-lideres:not([hidden])) #x-legenda ul { height: 140px; }   /* room for the button, so the card does not grow */
+  #x-mapa { margin-block: auto; }
+  #x-legenda li { display: grid; grid-template-columns: 128px minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
+  #x-legenda li > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #x-legenda i { display: block; height: 14px; border-radius: 0 4px 4px 0; transition: width .25s ease-out; }
+  #x-legenda b { font-weight: 600; font-variant-numeric: tabular-nums; }
   #x-lideres { font-weight: 500; }
 
   /* Place: "Brasil" and the state are the two sides of one control; the filled side is the one shown */
@@ -101,7 +110,9 @@
   .lista button:hover, .lista .marcado { background: var(--passar); }
   .lista b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lista .pos, .lista .muda { color: var(--texto-2); font-variant-numeric: tabular-nums; }
-  .lista .muda { font-size: 13px; text-align: right; white-space: nowrap; }
+  .lista .muda { font-size: 13px; white-space: nowrap; display: grid; grid-template-columns: 1.3em 2ch; justify-content: end; column-gap: 3px; }   /* the arrow has its own column, so it does not move with two digits */
+  .lista .muda span:last-child { text-align: right; }
+  .lista .muda.entrou { display: block; text-align: right; }
   .lista .barra { padding-right: 52px; white-space: nowrap; display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
   .lista i { height: 18px; border-radius: 0 4px 4px 0; flex: none; transition: width .25s ease-out; }
 
@@ -138,6 +149,7 @@
     #x-tocar { justify-self: start; }
 }
 @media (max-width: 900px) {
+  #x-legenda ul, .brasil:has(#x-lideres:not([hidden])) #x-legenda ul { height: auto; }
   #x-vista { min-height: 0; }
   .colunas-painel { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   section, .tempo { padding: 12px; }
