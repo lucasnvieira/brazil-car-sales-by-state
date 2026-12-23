@@ -13,13 +13,6 @@
   <h1>Carros mais vendidos por estado</h1>
   <p>Clique em um estado do mapa ou em um modelo da lista para filtrar.</p>
 </header>
-<div class="filtros" role="group" aria-label="Filtros">
-  <div id="filtro-uf" class="filtro">
-    <select id="uf" aria-label="Estado"></select>
-    <button id="limpa-uf" type="button" aria-label="Tirar o filtro e ver o Brasil" hidden>×</button>
-  </div>
-  <button id="filtro-modelo" class="filtro ativo" type="button" aria-label="Tirar o filtro de modelo" hidden><span></span> <b aria-hidden="true">×</b></button>
-</div>
 <main>
   <section class="brasil" aria-labelledby="t-brasil">
     <div class="topo">
@@ -36,8 +29,13 @@
     <p class="nota">Barras: estados liderados por marcas chinesas em cada mês. Clique em uma para mudar o mês.</p>
     <div id="mapa"></div>
     <div id="legenda"></div>
+    <button id="lideres" type="button" hidden>← Voltar aos líderes</button>
   </section>
   <section class="estado" id="estado" aria-labelledby="t-estado">
+    <div class="lugar" role="group" aria-label="Lugar">
+      <button id="brasil" type="button">Brasil</button>
+      <label id="lugar-uf"><select id="uf" aria-label="Estado"><option value="" hidden>Escolher um estado</option></select></label>
+    </div>
     <div class="lider">
       <div><h2 id="t-estado"></h2><p id="frase"></p></div>
       <img id="carro" alt="" width="200" height="100">

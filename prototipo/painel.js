@@ -27,6 +27,7 @@ const S = { uf: "BR", mes: 0, forma: "ranking", modelo: null };
 const cor = (i) => CORES[D.modelos[i][1]] || CINZA;
 const nome = (i) => D.modelos[i][0];
 const marca = (i) => D.modelos[i][1];
+const marcaTexto = (i) => marca(i) === "VW" ? "Volkswagen" : marca(i);   // full name in sentences and tooltips; VW only in the legend
 const posicao = (uf, mes, i) => E[uf].rank[mes].get(i);   // {p, n} or undefined
 const teto = (uf, mes) => { const l = E[uf].listas[mes]; return l[l.length - 1]; };
 
@@ -85,16 +86,21 @@ const botao = (e, acao) => {
 function montaMapa() {
   const raiz = svg("svg", { viewBox: `-4 -4 ${D.w + 8} ${D.h + 8}` }, $("mapa"));
   svg("defs", {}, raiz).innerHTML = '<pattern id="falta" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" fill="#fff"/><rect width="1.2" height="5" fill="#cfc9bb"/></pattern>';
+  raiz.addEventListener("mousedown", (ev) => ev.preventDefault());   // a click must not leave the browser's focus frame
+  const foco = svg("path", { class: "foco" });   // keyboard only
   const texto = (e) => () => {
     const i = S.modelo ?? E[e.uf].listas[S.mes][0];
-    return `${e.nome}\n${nome(i)} (${marca(i)}): ${situacao(e.uf, S.mes, i)}`;
+    return `${e.nome}\n${nome(i)} (${marcaTexto(i)}): ${situacao(e.uf, S.mes, i)}`;
   };
   for (const e of D.estados) {
     e.path = svg("path", { d: e.d }, raiz);
     botao(e.path, (ev) => escolheUf(e.uf, ev));
     comDica(e.path, texto(e));
+    e.path.addEventListener("focus", () => foco.setAttribute("d", e.d));
+    e.path.addEventListener("blur", () => foco.removeAttribute("d"));
   }
-  for (const e of D.estados) if (e.ext) svg("line", { x1: e.ax, y1: e.ay, x2: e.x, y2: e.y }, raiz);
+  raiz.append(foco);
+  for (const e of D.estados) if (e.ext) e.linha = svg("line", { x1: e.ax, y1: e.ay, x2: e.x, y2: e.y }, raiz);
   for (const e of D.estados) {
     const g = svg("g", { class: "uf" }, raiz);
     e.disco = svg("circle", { cx: e.x, cy: e.y, r: e.r }, g);
@@ -114,6 +120,7 @@ function pintaMapa() {
     e.path.style.opacity = S.modelo === null || !r ? 1 : Math.max(.3, 1 - (r.p - 1) * .037);
     e.disco.style.fill = S.modelo !== null && r ? "#fff" : cor(i);
     e.disco.style.display = r ? "" : "none";
+    e.linha?.classList.toggle("sem", !r);
     e.disco.classList.toggle("contorno", S.modelo !== null);
     const logo = S.modelo === null && COM_LOGO.has(marca(i));
     e.logo.style.display = logo ? "" : "none";
@@ -139,7 +146,7 @@ let relogio = null;
 function toca(sim) {
   clearInterval(relogio);
   relogio = null;
-  if (sim) relogio = setInterval(() => { if (S.mes === D.meses.length - 1) toca(false); else muda({ mes: S.mes + 1 }); }, 800);
+  if (sim) relogio = setInterval(() => { if (S.mes === D.meses.length - 1) toca(false); else muda({ mes: S.mes + 1 }); }, 1200);
   $("tocar").classList.toggle("tocando", !!sim);
   $("tocar").querySelector("span").textContent = sim ? "Pausar" : "Ver mês a mês";
 }
@@ -200,7 +207,7 @@ const formas = {
       const img = el("img", { alt: "", src: foto(i), width: 150, height: 75 }, t);
       img.addEventListener("error", () => { img.style.visibility = "hidden"; });
       el("b", { textContent: `${r ? `${r.p}º ` : ""}${nome(i)}` }, t);
-      el("span", { textContent: r ? `${marca(i)}, ${num(r.n)}` : `${marca(i)}, sem dado` }, t);
+      el("span", { textContent: r ? `${marcaTexto(i)}, ${num(r.n)}` : `${marcaTexto(i)}, sem dado` }, t);
       t.addEventListener("click", (ev) => escolheModelo(i, ev));
       const g = el("div", { className: "colunas" }, f);
       for (let m = 0; m < N; m++) {
@@ -265,16 +272,15 @@ function desenha() {
     $("t-brasil").textContent = `Onde está o ${nome(S.modelo)}, ${m}`;
     resumo.textContent = `No top 20 de ${n} ${n === 1 ? "estado" : "estados"}. O número é a posição. Listrado: sem dado.`;
   }
-  $("uf").value = S.uf;
+  $("uf").value = S.uf === "BR" ? "" : S.uf;
   $("t-estado").textContent = `${e.nome}, ${m}`;
-  $("frase").textContent = `${nome(lider)} (${marca(lider)}) lidera com ${num(l[1])} emplacamentos, ${num(l[1] - l[3])} a mais que o ${nome(l[2])}.${e.totais ? ` Somando todos os modelos, foram ${num(e.totais[S.mes])}.` : ""}`;
+  $("frase").textContent = `${nome(lider)} (${marcaTexto(lider)}) lidera com ${num(l[1])} emplacamentos, ${num(l[1] - l[3])} a mais que o ${nome(l[2])}.${e.totais ? ` Somando todos os modelos, foram ${num(e.totais[S.mes])}.` : ""}`;
   $("carro").hidden = S.forma === "evolucao";   // that view already shows the cars
   if ($("carro").getAttribute("src") !== foto(lider)) $("carro").src = foto(lider);
-  // The filter itself shows what is selected: it fills up and gets a button to clear.
-  $("filtro-uf").classList.toggle("ativo", S.uf !== "BR");
-  $("limpa-uf").hidden = S.uf === "BR";
-  $("filtro-modelo").hidden = S.modelo === null;
-  if (S.modelo !== null) $("filtro-modelo").querySelector("span").textContent = nome(S.modelo);
+  // The control shows what is selected: "Brasil" or the name of the state is the filled side.
+  $("brasil").setAttribute("aria-pressed", S.uf === "BR");
+  $("lugar-uf").classList.toggle("ativo", S.uf !== "BR");
+  $("lideres").hidden = S.modelo === null;
   $("explica").textContent = EXPLICA[S.forma];
   document.querySelectorAll("[data-forma]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.forma === S.forma));
   formas[S.forma]($("vista"));
@@ -298,9 +304,8 @@ fetch("dados.json").then((r) => r.json()).then((dados) => {
   D.chinesas = D.meses.map((_, m) => D.estados.filter((e) => D.modelos[e.listas[m][0]][2]).length);
   S.mes = D.meses.length - 1;
   leEndereco();
-  el("option", { value: "BR", textContent: "Brasil" }, $("uf"));
-  $("limpa-uf").addEventListener("click", (ev) => { muda({ uf: "BR" }, ev.timeStamp); $("uf").focus(); });
-  $("filtro-modelo").addEventListener("click", (ev) => { muda({ modelo: null }, ev.timeStamp); $("uf").focus(); });
+  $("brasil").addEventListener("click", (ev) => muda({ uf: "BR" }, ev.timeStamp));
+  $("lideres").addEventListener("click", (ev) => muda({ modelo: null }, ev.timeStamp));
   for (const e of [...D.estados].sort((a, b) => a.nome.localeCompare(b.nome))) el("option", { value: e.uf, textContent: e.nome }, $("uf"));
   $("uf").addEventListener("change", (ev) => muda({ uf: ev.target.value }, ev.timeStamp));
   document.querySelectorAll("[data-forma]").forEach((b) => b.addEventListener("click", (ev) => muda({ forma: b.dataset.forma }, ev.timeStamp)));
