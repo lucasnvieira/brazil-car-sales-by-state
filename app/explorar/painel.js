@@ -7,9 +7,9 @@ const ordinal = (n) => `${n}${n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st",
 const T = EN ? {
   meses: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
   mesesLongos: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-  curto: (m, a) => `${m} ${a}`, longo: (m, a) => `${m} ${a}`,
+  curto: (m, a) => `${m} ${a}`,
   lugar: (p) => ordinal(p), brasil: "Brazil", outras: "Other",
-  mes: "Month", anterior: "Previous month", proximo: "Next month", tocar: "Play month by month", pausar: "Pause",
+  mes: "Month", ano: "Year", mesAno: "Month and year", anterior: "Previous month", proximo: "Next month", tocar: "Play month by month", pausar: "Pause",
   barrasNota: "States led by Chinese brands in each month. Click a bar to change the month.",
   barra: (m, n) => `${m}\n${n} of 27 states led by Chinese brands`,
   voltar: "← Back to the leaders", onde: "Place", estado: "State", escolher: "Choose a state", ver: "View",
@@ -36,9 +36,9 @@ const T = EN ? {
 } : {
   meses: ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"],
   mesesLongos: ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"],
-  curto: (m, a) => `${m}/${a}`, longo: (m, a) => `${m} de ${a}`,
+  curto: (m, a) => `${m}/${a}`,
   lugar: (p) => `${p}º`, brasil: "Brasil", outras: "Outras",
-  mes: "Mês", anterior: "Mês anterior", proximo: "Próximo mês", tocar: "Ver mês a mês", pausar: "Pausar",
+  mes: "Mês", ano: "Ano", mesAno: "Mês e ano", anterior: "Mês anterior", proximo: "Próximo mês", tocar: "Ver mês a mês", pausar: "Pausar",
   barrasNota: "Estados liderados por marcas chinesas em cada mês. Clique em uma barra para mudar o mês.",
   barra: (m, n) => `${m}\n${n} de 27 estados liderados por marcas chinesas`,
   voltar: "← Voltar aos líderes", onde: "Lugar", estado: "Estado", escolher: "Escolher um estado", ver: "Forma de ver",
@@ -66,10 +66,11 @@ const T = EN ? {
 const PAGINA = `
   <p class="nota">${T.ajuda}</p>
   <div class="tempo">
-    <div class="campo"><label class="rotulo-campo" for="x-mes">${T.mes}</label>
-      <div class="passador">
+    <div class="campo"><span class="rotulo-campo">${T.mesAno}</span>
+      <div class="passador" role="group" aria-label="${T.mesAno}">
         <button id="x-antes" type="button" aria-label="${T.anterior}"><i class="seta esq"></i></button>
-        <span class="escolha"><select id="x-mes"></select></span>
+        <span class="escolha"><select id="x-mes" aria-label="${T.mes}"></select></span>
+        <span class="escolha"><select id="x-ano" aria-label="${T.ano}"></select></span>
         <button id="x-depois" type="button" aria-label="${T.proximo}"><i class="seta dir"></i></button>
       </div>
     </div>
@@ -372,7 +373,10 @@ function desenha() {
     $("t-brasil").textContent = T.ondeEsta(nome(S.modelo), m);
     resumo.textContent = T.emQuantos(n);
   }
-  $("mes").value = S.mes;
+  const [ano, mes] = D.meses[S.mes].split("-");
+  $("ano").value = ano;
+  for (const o of $("mes").options) o.disabled = !D.meses.includes(`${ano}-${o.value}`);
+  $("mes").value = mes;
   $("antes").disabled = S.mes === 0;
   $("depois").disabled = S.mes === D.meses.length - 1;
   $("uf").value = S.uf === "BR" ? "" : S.uf;
@@ -414,10 +418,17 @@ window.montaExplorar = async (caixa, pasta) => {
 
   raiz.innerHTML = PAGINA;
   dica = $("dica");
-  D.meses.forEach((m, k) => el("option", { value: k, textContent: T.longo(T.mesesLongos[+m.slice(5) - 1], m.slice(0, 4)) }, $("mes")));
+  T.mesesLongos.forEach((m, k) => el("option", { value: String(k + 1).padStart(2, "0"), textContent: m }, $("mes")));
+  for (const ano of new Set(D.meses.map((m) => m.slice(0, 4)))) el("option", { value: ano, textContent: ano }, $("ano"));
   for (const e of [...D.estados].sort((a, b) => a.nome.localeCompare(b.nome))) el("option", { value: e.uf, textContent: e.nome }, $("uf"));
   const vaiMes = (k) => { toca(false); muda({ mes: k }); };
-  $("mes").addEventListener("change", (ev) => vaiMes(+ev.target.value));
+  $("mes").addEventListener("change", () => vaiMes(D.meses.indexOf(`${$("ano").value}-${$("mes").value}`)));
+  // Another year keeps the month; where that month has no data yet, the closest one in that year.
+  $("ano").addEventListener("change", () => {
+    const pedido = `${$("ano").value}-${$("mes").value}`;
+    const doAno = D.meses.filter((m) => m.startsWith($("ano").value));
+    vaiMes(D.meses.indexOf(doAno.findLast((m) => m <= pedido) || doAno[0]));
+  });
   $("antes").addEventListener("click", () => vaiMes(S.mes - 1));
   $("depois").addEventListener("click", () => vaiMes(S.mes + 1));
   $("tocar").addEventListener("click", () => {
