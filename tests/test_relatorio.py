@@ -237,15 +237,17 @@ def test_imagens_pedidas_pelo_mapa_e_pela_corrida_existem():
     assert not faltando, faltando
 
 
-@pytest.mark.parametrize("html,prefixo,base,ancora", [(HTML_PT, "", "corrida/", "explorar"), (HTML_EN, "../", "../corrida/", "explore")])
-def test_html_tem_o_que_os_scripts_procuram(html, prefixo, base, ancora):
+@pytest.mark.parametrize("html,prefixo,base,painel", [(HTML_PT, "", "corrida/", "explorar"), (HTML_EN, "../", "../corrida/", "en/explore")])
+def test_html_tem_o_que_os_scripts_procuram(html, prefixo, base, painel):
     scripts = re.findall(r'<script src="([^"]+)"></script>', html)
     assert scripts == [f"{prefixo}{s}" for s in ("data.js", "app.js", "corrida.js", "explorar/abrir.js", "lang.js")]
     for ident in ("mapa-capa", "liderancas", "capitais", "frotas", "corrida", "corrida-dialogo", "corrida-titulo", "explorar-dialogo"):
         assert f'id="{ident}"' in html, ident
     assert f'data-base="{base}"' in html and f'data-base="{prefixo}explorar/"' in html
     links = re.findall(r'class="[^"]*explorar-abrir"[^>]*href="([^"]+)"', html)
-    assert links and set(links) == {f"#{ancora}"}, links
+    assert links and set(links) == {painel.split("/")[-1] + "/"}, links
+    # quem entra direto no endereço do dashboard é levado ao relatório, que o abre
+    assert 'location.replace("../#explorar")' in (APP / painel / "index.html").read_text(encoding="utf-8")
     assert "explorar-fechar" in html
     for classe in ("tema", "corrida-abrir", "corrida-abrir-topo", "corrida-fechar", "corrida-movel",
                    "corrida-movel-legenda", "corrida-nota", "corrida-figura", "de-novo"):
