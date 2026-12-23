@@ -72,16 +72,21 @@
   #x-mapa .sem { display: none; }
   #x-mapa line { stroke: var(--contorno); stroke-width: .8; pointer-events: none; }
   #x-mapa text { font: 600 13px var(--fonte-texto); text-anchor: middle; dominant-baseline: central; fill: var(--texto); pointer-events: none; }
-  /* The legend is a small bar chart. It takes the height left beside the ranking, so both cards end together. */
+  /* The legend is a small table. It takes the height left beside the ranking, so both cards end together. */
   #x-legenda { padding-top: 12px; font-size: 14px; }
   #x-legenda p { margin: 0 0 6px; font-weight: 600; }
   #x-legenda ul { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: minmax(22px, 30px); height: 184px; }
   .brasil:has(#x-lideres:not([hidden])) #x-legenda ul { height: 140px; }   /* room for the button, so the card does not grow */
   #x-mapa { margin-block: auto; }
-  #x-legenda li { display: grid; grid-template-columns: 128px minmax(0, 1fr) 44px; gap: 8px; align-items: center; }
-  #x-legenda li > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #x-legenda i { display: block; height: 14px; border-radius: 0 4px 4px 0; transition: width .25s ease-out; }
-  #x-legenda b { font-weight: 600; font-variant-numeric: tabular-nums; }
+  #x-legenda li { display: grid; grid-template-columns: 28px minmax(76px, max-content) 24px minmax(0, 1fr); gap: 10px; align-items: center; }
+  #x-legenda li:has(.parte) { grid-template-columns: 28px 136px 48px minmax(0, 1fr); }
+  #x-legenda b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  #x-legenda .selo { width: 23px; height: 23px; border-radius: 50%; overflow: hidden; }
+  #x-legenda .selo img { display: block; width: 100%; height: 100%; }
+  #x-legenda .pontos { display: flex; flex-wrap: wrap; gap: 4px; }
+  #x-legenda .pontos i { width: 12px; height: 12px; border-radius: 50%; background: currentColor; cursor: pointer; }
+  #x-legenda .pontos .da-vez { outline: 2px solid var(--texto); outline-offset: 1px; }
+  #x-legenda .parte { color: var(--texto-2); font-size: 13px; }
   #x-lideres { font-weight: 500; }
 
   /* Place: "Brasil" and the state are the two sides of one control; the filled side is the one shown */

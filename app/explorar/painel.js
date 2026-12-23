@@ -13,7 +13,8 @@ const T = EN ? {
   barrasNota: "States led by Chinese brands in each month. Click a bar to change the month.",
   barra: (m, n) => `${m}\n${n} of 27 states led by Chinese brands`,
   voltar: "← Back to the leaders", onde: "Place", estado: "State", escolher: "Choose a state", ver: "View",
-  porMarca: "States led by each brand", ondeMais: "Most registrations, among the states where it is in the top 20",
+  porMarca: "States led by each brand", ondeMais: "States with the most registrations",
+  parte: (p) => `${p < .01 ? "under 1%" : Math.round(p * 100) + "%"} of its total in Brazil`,
   ranking: "Ranking", evolucao: "Top 3 over time", historico: "History",
   explica: {
     ranking: "Bar: cars registered in the month. On the right, the change in position from the previous month.",
@@ -43,7 +44,8 @@ const T = EN ? {
   barrasNota: "Estados liderados por marcas chinesas em cada mês. Clique em uma barra para mudar o mês.",
   barra: (m, n) => `${m}\n${n} de 27 estados liderados por marcas chinesas`,
   voltar: "← Voltar aos líderes", onde: "Lugar", estado: "Estado", escolher: "Escolher um estado", ver: "Forma de ver",
-  porMarca: "Estados liderados por marca", ondeMais: "Mais emplacamentos, entre os estados em que está no top 20",
+  porMarca: "Estados liderados por marca", ondeMais: "Estados com mais emplacamentos",
+  parte: (p) => `${p < .01 ? "menos de 1%" : Math.round(p * 100) + "%"} do total dele no Brasil`,
   ranking: "Ranking", evolucao: "Evolução do top 3", historico: "Histórico",
   explica: {
     ranking: "Barra: emplacamentos no mês. À direita, a mudança de posição em relação ao mês anterior.",
@@ -353,22 +355,41 @@ const formas = {
   },
 };
 
-// Under the map: the brands with the states each one leads, which is also the key to the colors, or the best states of
-// the chosen model. The rows share the same height, so the card keeps its size from month to month.
-function legendaEmBarras(titulo, linhas) {
-  const caixa = $("legenda");
-  caixa.replaceChildren();
+// Under the map, two small tables. The brands, with one dot for each state they lead, are also the key to the colors.
+// With a model selected, the states where it sells the most. No bars here: those belong to the ranking beside it.
+function tabela(titulo, linhas) {
+  $("legenda").replaceChildren();
   if (!linhas.length) return;
-  el("p", { textContent: titulo }, caixa);
-  const ul = el("ul", {}, caixa);
-  for (const [rotulo, n, fundo] of linhas) {
-    const li = el("li", {}, ul);
-    el("span", { textContent: rotulo, title: rotulo }, li);
-    const i = el("i", {}, el("span", { className: "trilho" }, li));
-    i.style.width = `${n / linhas[0][1] * 100}%`;
-    i.style.background = fundo;
-    el("b", { textContent: num(n) }, li);
+  el("p", { textContent: titulo }, $("legenda"));
+  const ul = el("ul", {}, $("legenda"));
+  for (const celulas of linhas) el("li", {}, ul).append(...celulas);
+}
+function tabelaMarcas() {
+  const grupos = new Map();
+  for (const x of D.estados) {
+    const b = marca(x.listas[S.mes][0]), c = CORES[b] ? b : "Outras";
+    grupos.set(c, [...(grupos.get(c) || []), x]);
   }
+  const ordem = [...grupos].sort((a, b) => (a[0] === "Outras") - (b[0] === "Outras") || b[1].length - a[1].length);
+  tabela(T.porMarca, ordem.map(([b, ufs]) => {
+    const selo = el("span", { className: "selo" }), pontos = el("span", { className: "pontos" });
+    selo.style.background = pontos.style.color = CORES[b] || CINZA;
+    if (COM_LOGO.has(b)) el("img", { src: arq(`logos/${b}.png`), alt: "" }, selo);
+    for (const x of ufs) {
+      const i = el("i", { className: x.uf === S.uf ? "da-vez" : "" }, pontos);
+      i.addEventListener("click", () => escolheUf(x.uf));
+      comDica(i, () => `${x.nome}\n${nome(x.listas[S.mes][0])} (${marcaTexto(x.listas[S.mes][0])})`);
+    }
+    return [selo, el("span", { textContent: b === "Outras" ? T.outras : b }), el("b", { textContent: ufs.length }), pontos];
+  }));
+}
+function tabelaEstados(onde) {
+  const total = posicao("BR", S.mes, S.modelo)?.n;
+  tabela(T.ondeMais, onde.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([x, n]) => [
+    el("img", { src: arq(`bandeiras/${x.uf}.webp`), alt: "", width: 28, height: 20 }),
+    el("span", { textContent: x.nome }), el("b", { textContent: num(n) }),
+    el("span", { className: "parte", textContent: total ? T.parte(n / total) : "" }),
+  ]));
 }
 
 function desenha() {
@@ -382,14 +403,11 @@ function desenha() {
     $("t-brasil").textContent = T.lideram(m);
     const [quantos, resto] = T.chinesas(D.chinesas[S.mes]);
     resumo.append(el("strong", { textContent: quantos }), resto);
-    const conta = {};
-    for (const x of D.estados) { const b = marca(x.listas[S.mes][0]); const c = CORES[b] ? b : "Outras"; conta[c] = (conta[c] || 0) + 1; }
-    legendaEmBarras(T.porMarca, Object.entries(conta).sort((a, b) => (a[0] === "Outras") - (b[0] === "Outras") || b[1] - a[1])
-      .map(([b, n]) => [b === "Outras" ? T.outras : b, n, CORES[b] || CINZA]));
+    tabelaMarcas();
   } else {
-    const onde = D.estados.map((x) => [x.nome, posicao(x.uf, S.mes, S.modelo)?.n]).filter((x) => x[1]);
+    const onde = D.estados.map((x) => [x, posicao(x.uf, S.mes, S.modelo)?.n]).filter((x) => x[1]);
     const n = onde.length;
-    legendaEmBarras(T.ondeMais, onde.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([uf, q]) => [uf, q, cor(S.modelo)]));
+    tabelaEstados(onde);
     $("t-brasil").textContent = T.ondeEsta(nome(S.modelo), m);
     resumo.textContent = T.emQuantos(n);
   }
