@@ -9,6 +9,7 @@ const EXPLICA = {
   linhas: "Posição no ranking, mês a mês. A linha para quando o modelo sai do top 20.",
   grade: "Cor mais escura: mais emplacamentos. Listrado: sem dado, fora do top 20.",
 };
+const arq = (p) => window.IMAGENS?.[p] || p;   // the single-file copy brings the images inside imagens.js
 const $ = (id) => document.getElementById(id);
 const el = (tag, props = {}, pai) => { const e = Object.assign(document.createElement(tag), props); if (pai) pai.append(e); return e; };
 const svg = (tag, attrs = {}, pai) => {
@@ -115,7 +116,7 @@ function pintaMapa() {
     e.disco.classList.toggle("contorno", S.modelo !== null);
     const logo = S.modelo === null && COM_LOGO.has(marca(i));
     e.logo.style.display = logo ? "" : "none";
-    if (logo) e.logo.setAttribute("href", `logos/${marca(i).replace("ë", "e").replace(/ /g, "_")}.png`);
+    if (logo) e.logo.setAttribute("href", arq(`logos/${marca(i).replace("ë", "e").replace(/ /g, "_")}.png`));
     e.numero.textContent = S.modelo !== null && r ? r.p : "";
     e.path.classList.toggle("escolhido", e.uf === S.uf);
     e.path.setAttribute("aria-label", `${e.nome}: ${nome(i)}, ${situacao(e.uf, S.mes, i)}`);
@@ -262,7 +263,7 @@ function desenha() {
   $("uf").value = S.uf;
   $("t-estado").textContent = `${e.nome}, ${m}`;
   $("frase").textContent = `${nome(lider)} (${marca(lider)}) lidera com ${num(l[1])} emplacamentos, ${num(l[1] - l[3])} a mais que o ${nome(l[2])}.`;
-  const foto = `carros/${nome(lider).replace(/[^A-Z0-9]/g, "_")}.webp`;
+  const foto = arq(`carros/${nome(lider).replace(/[^A-Z0-9]/g, "_")}.webp`);
   if ($("carro").getAttribute("src") !== foto) $("carro").src = foto;
   $("explica").textContent = EXPLICA[S.forma];
   document.querySelectorAll("[data-forma]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.forma === S.forma));
