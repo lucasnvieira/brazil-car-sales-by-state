@@ -21,10 +21,10 @@ app/                 relatório (HTML, CSS e JS puros, publicado no GitHub Pages
   corrida.js         animação "Quem domina o Brasil?" (só no computador; no celular vira tabela)
   corrida/           miniaturas, logos, bandeiras dos estados e placa da animação
 analysis/
-  build_data.py      gera app/data.js a partir da planilha do painel
+  build_data.py      gera app/data.js a partir da planilha da coleta
   load_bronze.py     separa a planilha em arquivos mensais para a base em dbt
 dbt/                 base em dbt e DuckDB, com testes (fora do top 20 é "sem dado", nunca zero)
-app/explorar/        painel que abre dentro do relatório; dados.json vem de analysis/export_panel.py
+app/explorar/        dashboard que abre dentro do relatório; dados.json vem de analysis/export_panel.py
 .github/workflows/   publicação no GitHub Pages
 ```
 
@@ -80,7 +80,7 @@ Usei o Claude Code como ferramenta para escrever os scripts, editar o arquivo do
 
 **Question:** which car leads in each Brazilian state, month by month, and why do Belo Horizonte and Curitiba register far more cars than their size suggests?
 
-A Tableau dashboard and a bilingual report built on Fenabrave open data (the Brazilian association of vehicle dealers): best-selling passenger cars by state since January 2025 and in the 100 largest cities, with 2022 census population from IBGE.
+A Tableau dashboard and a bilingual report built on public data from Fenabrave (the Brazilian federation of vehicle dealers): best-selling passenger cars by state since January 2025 and in the 100 largest cities, with 2022 census population from IBGE.
 
 [Report in English](https://lucasnvieira.github.io/brazil-car-sales-by-state/en/) · [Dashboard on Tableau Public](https://public.tableau.com/app/profile/lucas.vieira7949/viz/Best-sellingcarsbystateinBrazil/Brazil)
 
