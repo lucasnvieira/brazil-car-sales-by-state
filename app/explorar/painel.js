@@ -13,7 +13,6 @@ const T = EN ? {
   barrasNota: "States led by Chinese brands in each month. Click a bar to change the month.",
   barra: (m, n) => `${m}\n${n} of 27 states led by Chinese brands`,
   voltar: "← Back to the leaders", onde: "Place", estado: "State", escolher: "Choose a state", ver: "View",
-  ancora: "explore", noEndereco: { ranking: "ranking", evolucao: "evolution", historico: "history" },
   ranking: "Ranking", evolucao: "Top 3 over time", historico: "History",
   explica: {
     ranking: "Bar: cars registered in the month. On the right, the change in position from the previous month.",
@@ -43,7 +42,6 @@ const T = EN ? {
   barrasNota: "Estados liderados por marcas chinesas em cada mês. Clique em uma barra para mudar o mês.",
   barra: (m, n) => `${m}\n${n} de 27 estados liderados por marcas chinesas`,
   voltar: "← Voltar aos líderes", onde: "Lugar", estado: "Estado", escolher: "Escolher um estado", ver: "Forma de ver",
-  ancora: "explorar", noEndereco: { ranking: "ranking", evolucao: "evolucao", historico: "historico" },
   ranking: "Ranking", evolucao: "Evolução do top 3", historico: "Histórico",
   explica: {
     ranking: "Barra: emplacamentos no mês. À direita, a mudança de posição em relação ao mês anterior.",
@@ -163,7 +161,6 @@ const situacao = (uf, mes, i) => {
 function muda(novo) {
   Object.assign(S, novo);
   desenha();
-  try { history.replaceState(history.state, "", `#${T.ancora}-${S.uf}-${D.meses[S.mes]}-${T.noEndereco[S.forma]}`); } catch (e) { /* the frame may refuse it */ }
 }
 function escolheUf(uf) {
   if (S.uf === uf) return muda({ uf: "BR" });   // a second click goes back to the whole country
@@ -396,6 +393,7 @@ function desenha() {
   formas[S.forma]($("vista"));
 }
 
+// Older links carry the state, the month and the view after the #.
 function leEndereco() {
   const [, uf, mes, vista] = location.hash.match(/^#explor(?:ar|e)-([A-Z]{2})-(\d{4}-\d{2})-(\w+)$/) || [];
   if (E[uf]) S.uf = uf;
