@@ -24,6 +24,7 @@ analysis/
   build_data.py      gera app/data.js a partir da planilha do painel
   load_bronze.py     separa a planilha em arquivos mensais para a base em dbt
 dbt/                 base em dbt e DuckDB, com testes (fora do top 20 é "sem dado", nunca zero)
+prototipo/           estudo de painel fora do Tableau (não publicado); dados.json vem de analysis/export_prototype.py
 .github/workflows/   publicação no GitHub Pages
 ```
 

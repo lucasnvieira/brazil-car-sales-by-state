@@ -9,6 +9,8 @@ from pathlib import Path
 
 import pandas as pd
 
+# The workbook lists KAIT as Renault; it is a Nissan.
+BRAND_FIXES = {"KAIT": "Nissan"}
 OUT = Path(__file__).resolve().parent.parent / "data" / "bronze"
 
 
@@ -29,7 +31,8 @@ def main(xlsx, national_csv):
     for m, g in lists.sort_values(["mes", "local", "posicao"]).groupby("mes"):
         g[["mes", "local", "posicao", "modelo", "emplacamentos"]].to_csv(OUT / "top20" / f"{m[:7]}.csv", index=False)
 
-    brand = lists.drop_duplicates("modelo")[["modelo", "montadora", "chinesa"]]
+    brand = lists.drop_duplicates("modelo")[["modelo", "montadora", "chinesa"]].copy()
+    brand["montadora"] = brand.modelo.map(BRAND_FIXES).fillna(brand.montadora)
     brand.assign(chinesa=brand.chinesa == "Sim").sort_values("modelo").to_csv(OUT / "modelos.csv", index=False)
 
     totals = book["estado_totais"]

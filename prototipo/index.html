@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Protótipo: carros mais vendidos por estado</title>
+<meta name="claude:search" content="Protótipo de painel com os carros mais emplacados em cada estado do Brasil, de janeiro de 2025 a novembro de 2026. Um mapa com logos das marcas, uma barra de meses e três formas de ver o ranking do estado escolhido: lista, linhas e grade.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header>
+  <h1>Carros mais vendidos por estado</h1>
+  <p>Escolha um mês e um estado. Clique em um modelo para ver onde ele está no mapa.</p>
+</header>
+<main>
+  <section class="brasil" aria-labelledby="t-brasil">
+    <div class="topo">
+      <h2 id="t-brasil"></h2>
+      <p id="resumo"></p>
+    </div>
+    <div class="meses">
+      <button id="tocar" type="button">Tocar</button>
+      <div id="barras" role="group" aria-label="Mês. A altura da barra é o número de estados liderados por marcas chinesas"></div>
+    </div>
+    <p class="nota">Barras: estados liderados por marcas chinesas em cada mês</p>
+    <div id="mapa"></div>
+    <div id="legenda"></div>
+  </section>
+  <section class="estado" id="estado" aria-labelledby="t-estado">
+    <div class="topo">
+      <div class="lider">
+        <div><h2 id="t-estado"></h2><p id="frase"></p></div>
+        <img id="carro" alt="" width="200" height="100">
+      </div>
+      <div class="controles">
+        <label>Estado <select id="uf"></select></label>
+        <div class="formas" role="group" aria-label="Forma de ver o ranking">
+          <button type="button" data-forma="lista">Lista</button>
+          <button type="button" data-forma="linhas">Linhas</button>
+          <button type="button" data-forma="grade">Grade</button>
+        </div>
+      </div>
+    </div>
+    <p class="nota" id="explica"></p>
+    <div id="vista"></div>
+  </section>
+</main>
+<footer>
+  <p><strong>Sem dado não é zero.</strong> A Fenabrave só publica os 20 modelos mais emplacados. Fora da lista, sabemos apenas que o modelo não passou do 20º colocado.</p>
+  <p>Fonte: Fenabrave, emplacamentos de automóveis, com vendas diretas e frotas. Malha dos estados: IBGE. Versão de estudo.</p>
+  <p id="tempo" role="status"></p>
+</footer>
+<div id="dica" role="tooltip" hidden></div>
+<script src="painel.js"></script>
+</body>
+</html>
