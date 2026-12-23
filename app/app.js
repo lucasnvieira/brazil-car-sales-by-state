@@ -160,11 +160,12 @@ function coverMap(container) {
   const label = `${T.months[mo - 1]}/${y}`;
   const pad = 4;
   const root = svg("svg", { viewBox: `${-pad} ${-pad} ${M.w + 2 * pad} ${M.h + 2 * pad}`, role: "img", "aria-label": T.mapAria(label) }, container);
-  for (const st of M.states) tip(svg("path", { d: st.d, fill: MAP_COLORS[st.brand], class: "mapa-uf" }, root), T.mapTip(st));
+  // Lines first: the map covers them up to the coast.
   for (const st of M.states.filter((s) => s.ext)) svg("line", { x1: st.ax, y1: st.ay, x2: st.x, y2: st.y, class: "mapa-linha" }, root);
+  for (const st of M.states) tip(svg("path", { d: st.d, fill: MAP_COLORS[st.brand], class: "mapa-uf" }, root), T.mapTip(st));
   for (const st of M.states) {
     const g = svg("g", {}, root);
-    svg("circle", { cx: st.x, cy: st.y, r: st.r, fill: MAP_COLORS[st.brand] }, g);
+    if (st.ext) svg("circle", { cx: st.x, cy: st.y, r: st.r, fill: MAP_COLORS[st.brand] }, g);
     svg("image", { href: `${EN ? "../" : ""}logos/${encodeURIComponent(st.maker)}.png`, x: st.x - st.r, y: st.y - st.r, width: 2 * st.r, height: 2 * st.r }, g);
     tip(g, T.mapTip(st));
   }

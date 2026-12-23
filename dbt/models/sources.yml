@@ -1,0 +1,16 @@
+sources:
+  - name: bronze
+    description: Lists as collected from Fenabrave, one file per month, plus the reference tables.
+    meta:
+      external_location: "read_csv('{{ var('bronze') }}/{name}.csv', header = true, all_varchar = true)"
+    tables:
+      - name: top20
+        description: Top 20 per place and month. Fenabrave does not publish the models outside the list.
+        meta:
+          external_location: "read_csv('{{ var('bronze') }}/top20/*.csv', header = true, all_varchar = true)"
+      - name: totais
+        description: Official totals (all models), published for only some months.
+      - name: locais
+        description: Every place that is queried each month.
+      - name: modelos
+        description: Brand of each model. Fenabrave's list has only the model name.

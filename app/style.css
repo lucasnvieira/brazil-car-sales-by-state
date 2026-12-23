@@ -378,3 +378,61 @@ pre, code { font-variant-ligatures: none; }
 @media (prefers-reduced-motion: reduce) { .corrida-controles button.proxima { animation: none; } }
 .corrida-abrir-topo { font: inherit; color: var(--texto-2); background: none; border: 0; padding: 0; cursor: pointer; }
 .corrida-abrir-topo:hover { color: var(--destaque); }
+
+/* the state panel: main button on the cover, and the dialog it opens (the rest is in explorar/painel.css, loaded on click) */
+.paineis { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; }
+.paineis .painel-link { margin-top: 0; min-height: 2.75rem; }
+.paineis .explorar-abrir { font-size: 1.1rem; padding: 0.7rem 1.4rem; }
+.paineis .secundario { background: transparent; color: var(--destaque); box-shadow: inset 0 0 0 1px var(--destaque); }
+.explorar-dialogo { width: min(84rem, 98vw); max-width: 98vw; height: 97vh; max-height: 97vh; overflow: auto; overscroll-behavior: contain; padding: 0 1.25rem 1rem; background: var(--fundo); color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; }
+.explorar-dialogo::backdrop { background: rgb(0 0 0 / 0.55); }
+.explorar-topo { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 -1.25rem; padding: 0.7rem 1.25rem; background: var(--fundo); border-bottom: 1px solid var(--borda); }
+.explorar-topo h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.8rem); }
+.explorar-fechar { min-width: 2.75rem; min-height: 2.75rem; }
+@media (max-width: 719px) {
+  .explorar-dialogo { width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; margin: 0; border: 0; border-radius: 0; padding-inline: 0.75rem; }
+  .explorar-topo { margin-inline: -0.75rem; padding: 0.4rem 0.75rem; }
+}
+/* five links in the header: tighter on phones, and only the monogram on the narrowest ones */
+@media (max-width: 640px) { .topo nav { gap: 0.45rem; } .topo-linha { gap: 0.6rem; } }
+@media (max-width: 375px) { .marca span { display: none; } }
+
+/* Pipeline diagram: left to right when the column is wide enough, top to bottom otherwise. The arrows are drawn in the gaps. */
+.pipeline-quadro { container-type: inline-size; }
+.pipeline { --seta: 1.3rem; display: grid; gap: var(--seta); margin: 0 0 1.25rem; font-size: 0.8rem; line-height: 1.4; }
+.etapa, .camada { position: relative; background: var(--superficie); border: 1px solid var(--borda); border-radius: var(--raio); padding: 0.75rem; }
+.pipeline p { margin: 0 0 0.25rem; }
+.pipeline .mono { color: var(--destaque); font-weight: 500; }
+.pipeline span { color: var(--texto-3); font-size: 0.75rem; }
+.pipeline ul { list-style: none; margin: 0; padding: 0; }
+.pipeline .etapa ul li { display: flex; gap: 0.4rem; margin: 0; padding: 0.4rem 0; }
+.pipeline li div { min-width: 0; }
+.pipeline li + li { border-top: 1px solid var(--borda); }
+.pipeline .etapa-grupo { display: flex; align-items: center; gap: 0.4rem; font-family: var(--fonte-titulo); font-size: 0.9rem; font-weight: 500; }
+.pipeline .mais { font-size: inherit; }
+.icone-etapa { flex: none; color: var(--destaque); }
+.etapa-dbt { background: var(--destaque-suave); }
+.camadas { display: grid; gap: var(--seta); }
+.camada-gold { border-color: var(--destaque); }
+.pipeline .etapa-testes { margin: 0.6rem 0 0; color: var(--texto-2); }
+.etapa + .etapa::before, .camada + .camada::before {
+  content: ""; position: absolute; top: calc(var(--seta) / -2 - 1px); left: 50%; width: 7px; height: 7px;
+  border: solid var(--texto-3); border-width: 0 2px 2px 0; transform: translate(-50%, -60%) rotate(45deg);
+}
+/* After the collection the project splits in two tracks: the base in dbt and the spreadsheet. */
+.trilha { position: relative; display: grid; gap: var(--seta); }
+.trilha::before {
+  content: "";  position: absolute; top: calc(var(--seta) / -2 - 1px); left: 50%; width: 7px; height: 7px;
+  border: solid var(--texto-3); border-width: 0 2px 2px 0; transform: translate(-50%, -60%) rotate(45deg);
+}
+.pipeline .etapa p:last-child { margin-bottom: 0; }
+/* stacked on phones, the second track also comes from the collection, not from the box above it: no arrow, more space */
+@container (max-width: 759.98px) { .trilha + .trilha { margin-top: 0.6rem; } .trilha + .trilha::before { display: none; } }
+@container (min-width: 760px) {
+  .pipeline { grid-template-columns: 9.2rem 7.6rem minmax(0, 1fr); }
+  .etapa-tronco { grid-row: span 2; }
+  .etapa, .camada { padding: 0.65rem; }
+  .trilha { grid-template-columns: minmax(0, 1fr) 8.6rem; }
+  .camadas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .trilha::before, .etapa + .etapa::before, .camada + .camada::before { top: 50%; left: calc(var(--seta) / -2 - 1px); transform: translate(-60%, -50%) rotate(-45deg); }
+}

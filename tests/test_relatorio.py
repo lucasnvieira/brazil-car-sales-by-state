@@ -240,10 +240,11 @@ def test_imagens_pedidas_pelo_mapa_e_pela_corrida_existem():
 @pytest.mark.parametrize("html,prefixo,base", [(HTML_PT, "", "corrida/"), (HTML_EN, "../", "../corrida/")])
 def test_html_tem_o_que_os_scripts_procuram(html, prefixo, base):
     scripts = re.findall(r'<script src="([^"]+)"></script>', html)
-    assert scripts == [f"{prefixo}{s}" for s in ("data.js", "app.js", "corrida.js", "lang.js")]
-    for ident in ("mapa-capa", "liderancas", "capitais", "frotas", "corrida", "corrida-dialogo", "corrida-titulo"):
+    assert scripts == [f"{prefixo}{s}" for s in ("data.js", "app.js", "corrida.js", "explorar/abrir.js", "lang.js")]
+    for ident in ("mapa-capa", "liderancas", "capitais", "frotas", "corrida", "corrida-dialogo", "corrida-titulo", "explorar-dialogo"):
         assert f'id="{ident}"' in html, ident
-    assert f'data-base="{base}"' in html
+    assert f'data-base="{base}"' in html and f'data-base="{prefixo}explorar/"' in html
+    assert re.search(r'class="[^"]*explorar-abrir"[^>]*href="#explorar"', html) and "explorar-fechar" in html
     for classe in ("tema", "corrida-abrir", "corrida-abrir-topo", "corrida-fechar", "corrida-movel",
                    "corrida-movel-legenda", "corrida-nota", "corrida-figura", "de-novo"):
         assert re.search(rf'class="[^"]*\b{classe}\b', html), classe
@@ -257,3 +258,28 @@ def test_paginas_pt_e_en_tem_as_mesmas_secoes_e_se_apontam():
     assert '<html lang="pt-BR">' in HTML_PT and '<html lang="en">' in HTML_EN
     assert '<a class="idioma" href="en/" hreflang="en"' in HTML_PT
     assert '<a class="idioma" href="../" hreflang="pt-BR"' in HTML_EN
+
+
+# ---------- painel que abre dentro do relatório ----------
+
+PAINEL = json.loads((APP / "explorar" / "dados.json").read_text(encoding="utf-8"))
+
+
+def test_painel_tem_os_mesmos_meses_e_lideres_do_relatorio():
+    assert PAINEL["meses"] == [m["month"] for m in D["months"]]
+    for k, m in enumerate(D["months"]):
+        lideres = [PAINEL["modelos"][e["listas"][k][0]] for e in PAINEL["estados"]]
+        assert {e["uf"]: x[0] for e, x in zip(PAINEL["estados"], lideres)} == m["models"], m["month"]
+        assert sum(x[2] for x in lideres) == m["chinese"], m["month"]
+
+
+def test_painel_tem_a_miniatura_de_todo_top_3():
+    top3 = {PAINEL["modelos"][i][0] for e in PAINEL["estados"] + [PAINEL["brasil"]] for lista in e["listas"] for i in lista[:6:2]}
+    faltando = [m for m in top3 if not (APP / "explorar" / "carros" / f"{re.sub('[^A-Z0-9]', '_', m)}.webp").is_file()]
+    assert not faltando, faltando
+
+
+def test_toda_miniatura_tem_credito_e_todo_lugar_tem_bandeira():
+    creditos = re.findall(r"\[([^\]]+)\]\(https://commons\.wikimedia\.org/", README)
+    assert {re.sub("[^A-Z0-9]", "_", m) for m in creditos} == {f.stem for f in (APP / "explorar" / "carros").iterdir()}
+    assert {f.stem for f in (APP / "explorar" / "bandeiras").iterdir()} == {e["uf"] for e in PAINEL["estados"]} | {"BR"}

@@ -1,0 +1,6 @@
+# Camada dbt (python -m pytest -q tests/test_dbt.py). O relatório em app/ não precisa disto.
+dbt-core==1.12.8
+dbt-duckdb==1.11.1
+duckdb==2.0.1
+pandas>=2,<3
+pytest>=8,<10

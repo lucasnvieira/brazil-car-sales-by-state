@@ -1,0 +1,161 @@
+/* The state panel, opened by abrir.js. Everything is nested in .explorar, so nothing here reaches the report.
+   Page and brand colors come from style.css; light-dark() follows the theme chosen there. */
+.explorar {
+  --contorno: light-dark(#77736a, #7d8592);
+  --listra: light-dark(#cfc9bb, #454b56);
+  --chinesa: light-dark(#3f007d, #b79ae6);
+  --chinesa-fraca: light-dark(#bfb0d2, #5b4c78);
+  --sem-cor: light-dark(#949494, #7d838d);
+  --passar: light-dark(#f3f1ea, #2a2e35);
+  font-size: 16px; line-height: 1.5;
+
+  * { min-width: 0; }
+  [hidden] { display: none !important; }
+  h3 { font-size: 1.4rem; font-weight: 600; line-height: 1.15; margin: 0; text-wrap: balance; }
+  p { margin: 4px 0; }
+  .nota { font-size: 13px; color: var(--texto-2); }
+  section { background: var(--superficie); border: 1px solid var(--borda); border-radius: 4px; padding: 18px; }
+  button, select { margin: 0; font: inherit; min-height: 44px; border: 1.5px solid var(--contorno); border-radius: 4px; background-color: var(--superficie); color: var(--texto); padding: 0 14px; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
+
+  /* A select with its own arrow, because the browser's differs on each system */
+  .escolha { position: relative; display: block; }
+  .escolha select { appearance: none; width: 100%; padding-right: 38px; font-weight: 600; }
+  .escolha::after, .seta { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  .escolha::after { position: absolute; right: 16px; top: 15px; pointer-events: none; }
+  option { background: var(--superficie); color: var(--texto); }
+
+  /* Month: the control that changes the whole panel comes first */
+  .tempo { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 10px 20px; align-items: end; margin: 10px 0 16px; padding: 14px 18px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 4px; }
+  .rotulo-campo { display: block; font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .passador { display: grid; grid-template-columns: 48px 156px 104px 48px; }
+  .passador button, .passador select { min-height: 48px; }
+  .passador button { display: grid; place-items: center; padding: 0; }
+  .passador button:first-child { border-radius: 4px 0 0 4px; border-right: 0; }
+  .passador button:last-child { border-radius: 0 4px 4px 0; border-left: 0; }
+  .passador .escolha + .escolha select { border-left: 0; }
+  .passador select { border-radius: 0; font-size: 18px; }
+  .passador button:hover:enabled, .escolha select:hover, .lugar button:hover { background-color: var(--passar); }
+  .passador button:disabled { cursor: default; color: var(--listra); }
+  .passador :focus-visible, .lugar :focus-visible { position: relative; z-index: 1; }
+  .seta.dir { transform: translateX(-2px) rotate(-45deg); }
+  .seta.esq { transform: translateX(2px) rotate(135deg); }
+  #x-tocar { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; min-width: 190px; background: var(--chinesa); border-color: var(--chinesa); color: var(--superficie); font-weight: 600; }
+  #x-tocar:hover { filter: brightness(1.15); }
+  #x-tocar i { width: 13px; height: 16px; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  #x-tocar.tocando i { clip-path: polygon(0 0, 35% 0, 35% 100%, 65% 100%, 65% 0, 100% 0, 100% 100%, 0 100%); }
+  .linha-tempo .nota { margin: 0; }
+  #x-barras { display: flex; height: 46px; }
+  #x-barras button { flex: 1; min-height: 0; height: 100%; padding: 0 1px; border: 0; border-radius: 0; background: none; display: flex; flex-direction: column; justify-content: flex-end; }
+  #x-barras span { display: block; background: var(--chinesa-fraca); border-radius: 3px 3px 0 0; }
+  #x-barras button:hover span, #x-barras [aria-pressed=true] span { background: var(--chinesa); }
+
+  .colunas-painel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+  #x-resumo strong { color: var(--chinesa); }
+  .brasil h3, .brasil #x-resumo { min-height: 1.15em; }
+
+  #x-mapa svg { display: block; width: 100%; height: auto; max-height: 620px; overflow: visible; margin-top: 8px; }
+  #x-mapa path { stroke: var(--superficie); stroke-width: .8; stroke-linejoin: round; cursor: pointer; }
+  #x-mapa :focus { outline: none; }
+  #x-mapa path:hover { filter: brightness(1.12); }
+  #x-mapa .halo, #x-mapa .escolhido, #x-mapa .foco { fill: none; pointer-events: none; vector-effect: non-scaling-stroke; }
+  #x-mapa .halo { stroke: var(--superficie); stroke-width: 5; }
+  #x-mapa .escolhido { stroke: var(--texto); stroke-width: 2.25; }
+  #x-mapa .foco { stroke: var(--destaque); stroke-width: 3; stroke-dasharray: 6 4; }
+  #x-mapa .falta-fundo { fill: var(--superficie); }
+  #x-mapa .falta-risco { fill: var(--listra); }
+  #x-mapa g.uf { pointer-events: none; }
+  #x-mapa g.fora { pointer-events: auto; cursor: pointer; }
+  #x-mapa .contorno { stroke: var(--contorno); stroke-width: .8; }
+  #x-mapa .da-vez { stroke: var(--texto); stroke-width: 2; }
+  #x-mapa .sem { display: none; }
+  #x-mapa line { stroke: var(--contorno); stroke-width: .8; pointer-events: none; }
+  #x-mapa text { font: 600 13px var(--fonte-texto); text-anchor: middle; dominant-baseline: central; fill: var(--texto); pointer-events: none; }
+  #x-legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; min-height: 44px; align-items: center; }
+  #x-legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  #x-lideres { font-weight: 500; }
+
+  /* Place: "Brasil" and the state are the two sides of one control; the filled side is the one shown */
+  .lugar { display: grid; grid-template-columns: 120px minmax(0, 280px); margin-bottom: 16px; }
+  .lugar button { border-radius: 4px 0 0 4px; font-weight: 600; }
+  .lugar select { border-radius: 0 4px 4px 0; border-left: 0; }
+  .lugar [aria-pressed=true], .lugar .ativo select { background-color: var(--destaque); border-color: var(--destaque); color: var(--fundo); }
+  .lugar .ativo::after { border-color: var(--fundo); }
+  .lugar [aria-pressed=true]:hover, .lugar .ativo select:hover { background-color: var(--destaque); filter: brightness(1.12); }
+  .lider { display: flex; justify-content: space-between; gap: 12px; min-height: 112px; }
+  .com-bandeira { display: flex; align-items: center; gap: 10px; }
+  #x-bandeira { flex: none; width: auto; height: 28px; border: 1px solid var(--borda); }
+  .carro { flex: none; object-fit: contain; }
+
+  /* Views as tabs: each has its own box, and the open one joins the content below */
+  /* The line under the tabs is one piece, from the first tab to the end of the panel; the open tab covers its stretch. */
+  .formas { display: flex; align-items: flex-end; gap: 6px; margin: 10px 0 8px; box-shadow: inset 0 -1px var(--contorno); }
+  .formas button { padding: 0 18px; border: 1px solid var(--borda); border-bottom-color: var(--contorno); border-radius: 4px 4px 0 0; background-color: var(--fundo); color: var(--texto-2); font-weight: 500; }
+  .formas button:hover { color: var(--texto); background-color: var(--passar); }
+  .formas [aria-pressed=true], .formas [aria-pressed=true]:hover { color: var(--texto); font-weight: 600; background-color: var(--superficie); border-color: var(--contorno) var(--contorno) var(--superficie); box-shadow: inset 0 3px var(--destaque); }
+
+  #x-vista { position: relative; }
+
+  .lista { position: relative; height: 640px; }
+  .lista button { position: absolute; left: 0; top: 0; width: 100%; height: 32px; min-height: 0; border: 0; padding: 0 4px; background: none; display: grid; grid-template-columns: 26px minmax(96px, 150px) minmax(0, 1fr) 68px; gap: 8px; align-items: center; text-align: left; font-size: 14px; transition: transform .25s ease-out, opacity .2s; }
+  .lista button:hover, .lista .marcado { background: var(--passar); }
+  .lista b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lista .pos, .lista .muda { color: var(--texto-2); font-variant-numeric: tabular-nums; }
+  .lista .muda { font-size: 13px; text-align: right; white-space: nowrap; }
+  .lista .barra { display: flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
+  .lista i { height: 18px; border-radius: 0 4px 4px 0; flex: none; transition: width .25s ease-out; }
+
+  .evolucao { display: grid; gap: 20px; margin-top: 12px; }
+  .modelo { display: grid; grid-template-columns: 158px minmax(0, 1fr); column-gap: 16px; }
+  .modelo .nome { grid-row: span 2; min-height: 0; border: 0; padding: 0; background: none; text-align: left; display: flex; flex-direction: column; justify-content: center; }
+  .modelo img { object-fit: contain; max-width: 100%; }
+  .modelo b { font-size: 16px; font-weight: 600; }
+  .modelo .nome span { font-size: 14px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+  .colunas { display: flex; height: 142px; border-bottom: 1px solid var(--contorno); }
+  .colunas button { flex: 1; height: 100%; min-height: 0; padding: 0 1px; border: 0; border-radius: 0; background: none; display: flex; align-items: flex-end; }
+  .colunas i { width: 100%; border-radius: 2px 2px 0 0; opacity: .5; }
+  .colunas .agora i, .colunas button:hover i { opacity: 1; }
+  .colunas .vazio i { height: 100%; opacity: 1; background: repeating-linear-gradient(135deg, var(--superficie) 0 4px, var(--listra) 4px 5px); }
+  .eixo { display: flex; justify-content: space-between; font-size: 13px; color: var(--texto-2); }
+
+  .grade { display: grid; gap: 2px; align-items: center; font-size: 13px; }
+  .grade b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .grade button { min-height: 0; height: 26px; padding: 0; border: 0; border-radius: 2px; }
+  .grade button.nome { background: none; text-align: left; font-size: 13px; }
+  .grade .vazio { background: repeating-linear-gradient(135deg, var(--superficie) 0 3px, var(--listra) 3px 4px); }
+  .grade .agora { box-shadow: inset 0 0 0 2px var(--texto); }
+  .grade span { color: var(--texto-2); text-align: center; font-size: 13px; white-space: nowrap; overflow: visible; }
+  .marcado b, .grade .marcado { text-decoration: underline; text-underline-offset: 3px; }
+
+  #x-dica { position: fixed; z-index: 5; pointer-events: none; background: light-dark(#1b1f27, #e6e8ec); color: light-dark(#fff, #17191d); font-size: 13px; line-height: 1.4; padding: 7px 10px; border-radius: 6px; max-width: 250px; white-space: pre-line; }
+  .rodape-painel { padding-top: 14px; }
+
+  @media (max-width: 1100px) {
+    .tempo { grid-template-columns: auto minmax(0, 1fr); }
+    .linha-tempo { grid-column: 1 / -1; }
+    #x-tocar { justify-self: start; }
+}
+@media (max-width: 900px) {
+  .colunas-painel { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  section, .tempo { padding: 12px; }
+  .estado { scroll-margin-top: 64px; }
+  .lider .carro { width: 130px; height: 65px; }
+  .lugar { grid-template-columns: 96px minmax(0, 1fr); }
+  .formas button { padding: 0 11px; font-size: 15px; }
+  .modelo { grid-template-columns: 112px minmax(0, 1fr); column-gap: 10px; }
+  .modelo b { font-size: 15px; }
+  .modelo .nome span { font-size: 13px; }
+  .colunas { height: 110px; }
+  .lista button { grid-template-columns: 22px minmax(88px, 116px) minmax(0, 1fr) 56px; gap: 6px; }
+}
+@media (max-width: 600px) {
+  .tempo { grid-template-columns: minmax(0, 1fr); }
+  .passador { grid-template-columns: 44px minmax(0, 1.5fr) minmax(0, 1fr) 44px; }
+  .passador select { font-size: 16px; padding: 0 28px 0 10px; }
+  .passador .escolha::after { right: 12px; }
+  #x-tocar { justify-self: stretch; }
+  .formas { gap: 4px; }
+  .formas button { padding: 0 8px; flex: auto; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+}
