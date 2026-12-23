@@ -1,0 +1,24 @@
+name: fenabrave
+version: "1.0.0"
+config-version: 2
+profile: fenabrave
+
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target"]
+
+vars:
+  bronze: "../data/bronze"   # override with an absolute path to build from another folder
+  first_month: "2025-01-01"
+  last_month: "2026-11-01"   # a new month = new bronze files + this date
+
+models:
+  fenabrave:
+    staging:
+      +materialized: table
+    silver:
+      +materialized: table
+    gold:
+      +materialized: table
+      +contract: {enforced: true}

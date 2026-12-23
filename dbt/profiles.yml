@@ -1,0 +1,8 @@
+fenabrave:
+  target: local
+  outputs:
+    local:
+      type: duckdb
+      # Relative to the dbt folder; override with DUCKDB_PATH if needed.
+      path: "{{ env_var('DUCKDB_PATH', '../data/fenabrave.duckdb') }}"
+      threads: 4

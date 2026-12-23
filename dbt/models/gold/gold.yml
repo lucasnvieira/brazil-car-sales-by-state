@@ -1,0 +1,140 @@
+models:
+  - name: dim_local
+    description: 'Places: country, states and the 100 largest cities.'
+    columns:
+      - name: local_id
+        data_type: varchar
+        description: 'BR, the state code, or UF-city.'
+        data_tests: [not_null, unique]
+      - name: nivel
+        data_type: varchar
+        description: 'pais, estado or cidade.'
+        data_tests: [not_null]
+      - name: uf
+        data_type: varchar
+        description: 'State code; empty for the country.'
+      - name: nome
+        data_type: varchar
+        description: 'Name to show.'
+        data_tests: [not_null]
+      - name: regiao
+        data_type: varchar
+        description: 'One of the five regions; empty for the country.'
+      - name: capital
+        data_type: boolean
+        description: 'Whether the city is a state capital.'
+      - name: populacao_2022
+        data_type: integer
+        description: 'Population in the 2022 census (IBGE); empty for the country.'
+        config: {meta: {aggregation: sum_within_level}}
+  - name: dim_modelo
+    description: 'Models that appeared in at least one list.'
+    columns:
+      - name: modelo
+        data_type: varchar
+        description: 'Name used by Fenabrave.'
+        data_tests: [not_null, unique]
+      - name: montadora
+        data_type: varchar
+        description: 'Brand; "Não identificada" for a few low-volume models.'
+        data_tests: [not_null]
+      - name: chinesa
+        data_type: boolean
+        description: 'Whether the brand is Chinese.'
+        data_tests: [not_null]
+  - name: fct_modelo_mes
+    description: 'Registrations by month, place and model, with the reason when there is no number.'
+    columns:
+      - name: mes
+        data_type: date
+        description: 'First day of the month.'
+        data_tests: [not_null]
+      - name: local_id
+        data_type: varchar
+        description: 'Place.'
+        data_tests: [not_null]
+      - name: modelo
+        data_type: varchar
+        description: 'Model.'
+        data_tests: [not_null]
+      - name: situacao
+        data_type: varchar
+        description: 'no_top20, fora_do_top20 (unknown, at most teto), nao_listado (short list) or nao_coletado.'
+        data_tests: [not_null]
+      - name: posicao
+        data_type: integer
+        description: 'Position in the list; empty outside it.'
+        config: {meta: {aggregation: none}}
+      - name: emplacamentos
+        data_type: integer
+        description: 'Cars registered, incl. direct and fleet sales; empty when not published, never zero.'
+        config: {meta: {aggregation: sum_is_a_floor}}
+      - name: teto
+        data_type: integer
+        description: 'Registrations of the 20th model: the most a model outside the list could have.'
+        config: {meta: {aggregation: none}}
+  - name: fct_local_mes
+    description: 'Leader, sum of the list and official total by month and place.'
+    columns:
+      - name: mes
+        data_type: date
+        description: 'First day of the month.'
+        data_tests: [not_null]
+      - name: local_id
+        data_type: varchar
+        description: 'Place.'
+        data_tests: [not_null]
+      - name: situacao_lista
+        data_type: varchar
+        description: 'completa (20 models), curta or nao_coletada.'
+        data_tests: [not_null]
+      - name: lider
+        data_type: varchar
+        description: 'Model in first place.'
+        data_tests: [not_null]
+      - name: montadora_lider
+        data_type: varchar
+        description: 'Brand in first place.'
+      - name: emplacamentos_lider
+        data_type: integer
+        description: 'Registrations of the leader.'
+        config: {meta: {aggregation: none}}
+      - name: soma_lista
+        data_type: integer
+        description: 'Sum of the listed models, not the total of the place.'
+        config: {meta: {aggregation: sum_is_a_floor}}
+      - name: total_oficial
+        data_type: integer
+        description: 'All registrations in the place; empty when Fenabrave does not publish that month.'
+        config: {meta: {aggregation: sum_within_level}}
+      - name: cobertura_top20
+        data_type: decimal(9,6)
+        description: 'soma_lista / total_oficial.'
+        config: {meta: {aggregation: ratio_recalculate}}
+  - name: fct_modelo_brasil
+    description: 'Each model over the 27 states, against the national list.'
+    columns:
+      - name: mes
+        data_type: date
+        description: 'First day of the month.'
+        data_tests: [not_null]
+      - name: modelo
+        data_type: varchar
+        description: 'Model.'
+        data_tests: [not_null]
+      - name: piso_estados
+        data_type: integer
+        description: 'Sum over the states that list the model.'
+        config: {meta: {aggregation: sum_is_a_floor}}
+        data_tests: [not_null]
+      - name: estados_no_top20
+        data_type: integer
+        description: 'States that list the model.'
+        config: {meta: {aggregation: none}}
+      - name: soma_completa
+        data_type: boolean
+        description: 'True when all 27 states list the model; only then the sum is the total.'
+      - name: total_nacional
+        data_type: integer
+        description: 'Number in the national top 20; empty outside it.'
+        config: {meta: {aggregation: sum_over_time}}
