@@ -1,8 +1,8 @@
-"""Writes prototipo/dados.json (the numbers behind the prototype) from the gold tables.
+"""Writes app/explorar/dados.json (the numbers behind the state panel) from the gold tables.
 
 The page only needs the lists: "sem dado" is every model missing from a list, and its ceiling is the 20th value.
 
-Usage: python analysis/export_prototype.py [path/to/fenabrave.duckdb]
+Usage: python analysis/export_panel.py [path/to/fenabrave.duckdb]
 """
 import json
 import sys
@@ -34,6 +34,6 @@ totals = [n for n, in con.execute("SELECT total_oficial FROM fct_local_mes WHERE
 
 out = {"meses": months, "modelos": [[m, b, int(c)] for m, b, c in models], "w": shapes["w"], "h": shapes["h"], "estados": states,
        "brasil": {"uf": "BR", "nome": "Brasil", "listas": lists["BR"], "totais": totals}}
-path = ROOT / "prototipo" / "dados.json"
+path = ROOT / "app" / "explorar" / "dados.json"
 path.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 print(path.stat().st_size, "bytes")
