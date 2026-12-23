@@ -384,7 +384,7 @@ pre, code { font-variant-ligatures: none; }
 .paineis .painel-link { margin-top: 0; min-height: 2.75rem; }
 .paineis .explorar-abrir { font-size: 1.1rem; padding: 0.7rem 1.4rem; }
 .paineis .secundario { background: transparent; color: var(--destaque); box-shadow: inset 0 0 0 1px var(--destaque); }
-.explorar-dialogo { width: min(84rem, 98vw); max-width: 98vw; height: 97vh; max-height: 97vh; overflow: auto; overscroll-behavior: contain; padding: 0 1.25rem 1rem; background: var(--fundo); color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; }
+.explorar-dialogo { width: min(104rem, 96vw); max-width: 96vw; height: 97vh; max-height: 97vh; overflow: auto; overscroll-behavior: contain; padding: 0 1.25rem 1rem; background: var(--fundo); color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; }
 .explorar-dialogo::backdrop { background: rgb(0 0 0 / 0.55); }
 .explorar-topo { position: sticky; top: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0 -1.25rem; padding: 0.7rem 1.25rem; background: var(--fundo); border-bottom: 1px solid var(--borda); }
 .explorar-topo h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.8rem); }
