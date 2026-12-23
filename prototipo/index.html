@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Protótipo: carros mais vendidos por estado</title>
-<meta name="claude:search" content="Protótipo de painel com os carros mais emplacados em cada estado do Brasil, de janeiro de 2025 a novembro de 2026. Um mapa com logos das marcas, uma barra de meses e três formas de ver o ranking do estado escolhido: lista, linhas e grade.">
+<meta name="claude:search" content="Protótipo de painel com os carros mais emplacados em cada estado do Brasil, de janeiro de 2025 a novembro de 2026. Um mapa com logos das marcas, uma barra de meses e quatro formas de ver o ranking do estado escolhido: lista, minigráficos, antes e depois e grade.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
 <link rel="stylesheet" href="estilo.css">
@@ -37,7 +37,8 @@
         <label>Estado <select id="uf"></select></label>
         <div class="formas" role="group" aria-label="Forma de ver o ranking">
           <button type="button" data-forma="lista">Lista</button>
-          <button type="button" data-forma="linhas">Linhas</button>
+          <button type="button" data-forma="mini">Minigráficos</button>
+          <button type="button" data-forma="depois">Antes e depois</button>
           <button type="button" data-forma="grade">Grade</button>
         </div>
       </div>

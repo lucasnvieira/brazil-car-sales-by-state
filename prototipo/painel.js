@@ -6,7 +6,8 @@ const CINZA = "#949494";
 const COM_LOGO = new Set(["BYD", "Caoa Chery", "Chevrolet", "Citroën", "Fiat", "GWM", "Geely", "Honda", "Hyundai", "Jeep", "Nissan", "Omoda Jaecoo", "Renault", "Toyota", "VW", "Volvo"]);
 const EXPLICA = {
   lista: "Barra: emplacamentos no mês. À direita, a mudança de posição em relação ao mês anterior.",
-  linhas: "Posição no ranking, mês a mês. A linha para quando o modelo sai do top 20.",
+  mini: "Emplacamentos por mês dos 8 primeiros, todos na mesma escala. Listrado: sem dado, fora do top 20.",
+  depois: "Posição no ranking em dois meses. Linha forte: mudou 5 posições ou mais.",
   grade: "Cor mais escura: mais emplacamentos. Listrado: sem dado, fora do top 20.",
 };
 const arq = (p) => window.IMAGENS?.[p] || p;   // the single-file copy brings the images inside imagens.js
@@ -23,7 +24,9 @@ const NOMES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "o
 const rotulo = (m) => `${NOMES[+m.slice(5) - 1]}/${m.slice(0, 4)}`;
 
 let D, E = {};                       // data; state by code
-const S = { uf: "MG", mes: 0, forma: "lista", modelo: null };
+const S = { uf: "MG", mes: 0, forma: "lista", modelo: null, base: null };
+// Month to compare with: the chosen one or, by default, the same month of the year before.
+const mesBase = () => S.base !== null && S.base < S.mes ? S.base : Math.max(0, S.mes - 12);
 const cor = (i) => CORES[D.modelos[i][1]] || CINZA;
 const nome = (i) => D.modelos[i][0];
 const marca = (i) => D.modelos[i][1];
@@ -179,37 +182,73 @@ const formas = {
     div.linhas = agora;
   },
 
-  linhas(caixa) {
-    const w = Math.max(320, caixa.clientWidth), h = 640, d = w < 520 ? 104 : 136, topo = 24, esq = 22;
-    const N = D.meses.length;
-    const x = (m) => esq + 6 + m / (N - 1) * (w - d - esq - 6), y = (p) => topo + 12 + (p - 1) * (h - topo - 24) / 19;
-    const raiz = svg("svg", { viewBox: `0 0 ${w} ${h}`, class: "linhas" });
-    svg("line", { x1: x(S.mes), x2: x(S.mes), y1: topo, y2: h, class: "agora" }, raiz);
-    for (const m of [0, 6, 12, 18, N - 1]) if (w > 520 || m % 12 === 0 || m === N - 1) svg("text", { x: x(m), y: 12, "text-anchor": m ? "middle" : "start" }, raiz).textContent = rotulo(D.meses[m]).replace("/20", "/");
-    for (const p of [1, 5, 10, 15, 20]) svg("text", { x: 0, y: y(p) + 4 }, raiz).textContent = p;
-    const l = E[S.uf].listas[S.mes];
-    for (let k = l.length - 2; k >= 0; k -= 2) {
-      const i = l[k], p0 = k / 2 + 1;
-      const g = svg("g", { class: `serie${S.modelo === null ? p0 <= 5 ? " forte" : "" : S.modelo === i ? " forte" : ""}`, "aria-label": `${nome(i)}, ${p0}º lugar em ${rotulo(D.meses[S.mes])}` }, raiz);
-      let traco = "", aberto = false;
+  // One small chart per model, all on the same scale. A month without data stays striped, never at zero.
+  mini(caixa) {
+    const div = el("div", { className: "mini" });
+    const l = E[S.uf].listas[S.mes], N = D.meses.length;
+    const quais = l.filter((_, k) => k % 2 === 0).slice(0, 8);
+    if (S.modelo !== null && !quais.includes(S.modelo)) quais[7] = S.modelo;   // the chosen model is always there
+    const max = Math.max(...quais.flatMap((i) => D.meses.map((_, m) => posicao(S.uf, m, i)?.n || 0)));
+    for (const i of quais) {
+      const r = posicao(S.uf, S.mes, i);
+      const f = el("div", {}, div);
+      const t = el("button", { type: "button", className: `nome${S.modelo === i ? " marcado" : ""}` }, f);
+      el("b", { textContent: nome(i) }, t);
+      el("span", { textContent: r ? num(r.n) : "sem dado" }, t);
+      t.addEventListener("click", (ev) => escolheModelo(i, ev));
+      const g = el("div", { className: "colunas" }, f);
       for (let m = 0; m < N; m++) {
-        const r = posicao(S.uf, m, i);
-        if (r) {
-          traco += `${aberto ? "L" : "M"}${x(m).toFixed(1)},${y(r.p).toFixed(1)}`;
-          if (!aberto && !posicao(S.uf, Math.min(m + 1, N - 1), i) || m === N - 1 && !aberto) svg("circle", { cx: x(m), cy: y(r.p), r: 3, fill: cor(i) }, g);
-        }
-        aberto = !!r;
+        const q = posicao(S.uf, m, i);
+        const c = el("button", { type: "button", tabIndex: -1, className: `${q ? "" : "vazio"}${m === S.mes ? " agora" : ""}`, ariaLabel: `${nome(i)}, ${rotulo(D.meses[m])}: ${situacao(S.uf, m, i)}` }, g);
+        const barra = el("i", {}, c);
+        if (q) { barra.style.height = `${q.n / max * 100}%`; barra.style.background = cor(i); }
+        c.addEventListener("click", (ev) => { para(); muda({ mes: m }, ev.timeStamp); });
+        comDica(c, () => `${nome(i)}, ${rotulo(D.meses[m])}\n${situacao(S.uf, m, i)}`);
       }
-      svg("path", { d: traco, stroke: cor(i) }, g);
-      svg("path", { d: traco, class: "alvo" }, g);
-      svg("circle", { cx: x(S.mes), cy: y(p0), r: 4.5, fill: cor(i), stroke: "#fff", "stroke-width": 1.5 }, g);
-      // Names sit at the right edge, in the order of the chosen month.
-      const t = svg("text", { x: w - d + 14, y: y(p0) + 4 }, g);
-      t.textContent = nome(i).length > (d < 130 ? 12 : 17) ? nome(i).slice(0, d < 130 ? 11 : 16) + "…" : nome(i);
-      botao(g, (ev) => escolheModelo(i, ev));
-      comDica(g, () => `${nome(i)} (${marca(i)})\n${rotulo(D.meses[S.mes])}: ${situacao(S.uf, S.mes, i)}`);
+      const eixo = el("div", { className: "eixo" }, f);
+      el("span", { textContent: rotulo(D.meses[0]) }, eixo);
+      el("span", { textContent: rotulo(D.meses[N - 1]) }, eixo);
     }
-    caixa.replaceChildren(raiz);
+    caixa.replaceChildren(div);
+  },
+
+  // Two months side by side. Strong lines moved 5 positions or more.
+  depois(caixa) {
+    if (!S.mes) return caixa.replaceChildren(el("p", { textContent: `${rotulo(D.meses[0])} é o primeiro mês da base. Escolha um mês depois dele para comparar.` }));
+    const base = mesBase();
+    const w = Math.max(320, caixa.clientWidth), h = 660, lado = w < 520 ? 136 : 190, topo = 34;
+    const y = (p) => topo + 8 + (p - 1) * (h - topo - 20) / 19;
+    const linha = el("div", { className: "compara" });
+    const sel = el("select", { id: "base" }, el("label", { textContent: "Comparar com " }, linha));
+    D.meses.forEach((m, k) => { if (k < S.mes) el("option", { value: k, textContent: rotulo(m), selected: k === base }, sel); });
+    sel.addEventListener("change", (ev) => muda({ base: +ev.target.value }, ev.timeStamp));
+    const raiz = svg("svg", { viewBox: `0 0 ${w} ${h}`, class: "depois" });
+    const xa = lado, xb = w - lado;
+    svg("text", { x: xa, y: 14, "text-anchor": "end", class: "cab" }, raiz).textContent = rotulo(D.meses[base]);
+    svg("text", { x: xb, y: 14, class: "cab" }, raiz).textContent = rotulo(D.meses[S.mes]);
+    const todos = new Set([...E[S.uf].rank[base].keys(), ...E[S.uf].rank[S.mes].keys()]);
+    const itens = [...todos].map((i) => {
+      const a = posicao(S.uf, base, i), b = posicao(S.uf, S.mes, i);
+      return { i, a, b, forte: S.modelo === null ? !!(a && b && Math.abs(a.p - b.p) >= 5) : S.modelo === i };
+    }).sort((p, q) => p.forte - q.forte);
+    const curto = (t, par) => { const max = w >= 520 ? 15 : par ? 12 : 7; return t.length > max ? t.slice(0, max - 1) + "…" : t; };
+    for (const { i, a, b, forte } of itens) {
+      const g = svg("g", { class: `par${forte ? " forte" : ""}`, "aria-label": `${nome(i)}: ${rotulo(D.meses[base])}, ${a ? a.p + "º" : "fora do top 20"}; ${rotulo(D.meses[S.mes])}, ${b ? b.p + "º" : "fora do top 20"}` }, raiz);
+      if (a && b) for (const c of ["", "alvo"]) svg("line", { x1: xa + 8, y1: y(a.p), x2: xb - 8, y2: y(b.p), stroke: cor(i), class: c }, g);
+      if (a) {
+        svg("circle", { cx: xa + 8, cy: y(a.p), r: 4, fill: cor(i) }, g);
+        svg("text", { x: xa, y: y(a.p) + 4, "text-anchor": "end" }, g).textContent = `${b ? "" : "saiu · "}${curto(nome(i), b)} ${a.p}`;
+      }
+      if (b) {
+        svg("circle", { cx: xb - 8, cy: y(b.p), r: 4, fill: cor(i) }, g);
+        svg("text", { x: xb, y: y(b.p) + 4 }, g).textContent = `${b.p} ${curto(nome(i), a)}${a ? "" : " · entrou"}`;
+      }
+      botao(g, (ev) => escolheModelo(i, ev));
+      comDica(g, () => `${nome(i)} (${marca(i)})\n${rotulo(D.meses[base])}: ${situacao(S.uf, base, i)}\n${rotulo(D.meses[S.mes])}: ${situacao(S.uf, S.mes, i)}`);
+    }
+    const focado = document.activeElement?.id === "base";
+    caixa.replaceChildren(linha, raiz);
+    if (focado) sel.focus();
   },
 
   grade(caixa) {
@@ -296,6 +335,6 @@ fetch("dados.json").then((r) => r.json()).then((dados) => {
   montaMeses();
   desenha();
   let largura = $("vista").clientWidth;
-  addEventListener("resize", () => { if (S.forma === "linhas" && $("vista").clientWidth !== largura) { largura = $("vista").clientWidth; desenha(); } });
+  addEventListener("resize", () => { if (S.forma === "depois" && $("vista").clientWidth !== largura) { largura = $("vista").clientWidth; desenha(); } });
 }).catch(() => { $("t-brasil").textContent = "Os dados não carregaram. Recarregue a página."; });
 }
