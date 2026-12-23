@@ -1,0 +1,7 @@
+# From the site to the files of the report (python update.py). The report in app/ needs no Python.
+dbt-core==1.12.8
+dbt-duckdb==1.11.1
+duckdb==2.0.1
+pandas>=2,<3
+pypdf>=7,<8
+shapely>=2.1,<3

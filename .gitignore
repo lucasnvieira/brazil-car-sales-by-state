@@ -4,3 +4,4 @@ data/
 dbt/target/
 dbt/logs/
 dbt/.user.yml
+node_modules/

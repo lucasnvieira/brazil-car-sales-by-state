@@ -1,4 +1,4 @@
-/* The state panel, opened by abrir.js. Everything is nested in .explorar, so nothing here reaches the report.
+/* The dashboard, opened by abrir.js. Everything is nested in .explorar, so nothing here reaches the report.
    Page and brand colors come from style.css; light-dark() follows the theme chosen there. */
 .explorar {
   --contorno: light-dark(#77736a, #7d8592);
@@ -24,6 +24,13 @@
   .escolha::after, .seta { content: ""; width: 9px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .escolha::after { position: absolute; right: 16px; top: 15px; pointer-events: none; }
   option { background: var(--superficie); color: var(--texto); }
+
+  /* Level: states, regions, capitals or cities. Underlined, to stay apart from the boxed tabs inside the panel. */
+  .niveis { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0 28px; margin-top: 4px; border-bottom: 1px solid var(--borda); }
+  .niveis button { padding: 0 2px; border: 0; border-radius: 0; background: none; font-size: 18px; font-weight: 600; color: var(--texto-2); box-shadow: none; }
+  .niveis button:hover { color: var(--texto); box-shadow: inset 0 -3px var(--borda); }
+  .niveis [aria-pressed=true], .niveis [aria-pressed=true]:hover { color: var(--texto); box-shadow: inset 0 -3px var(--destaque); }
+  .niveis .nota { margin: 0 0 12px auto; }
 
   /* Month: the control that changes the whole panel comes first */
   .tempo { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 10px 20px; align-items: end; margin: 10px 0 16px; padding: 14px 18px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 4px; }
@@ -53,31 +60,68 @@
   .colunas-painel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; }
   .brasil { display: flex; flex-direction: column; }
   #x-resumo strong { color: var(--chinesa); }
+  #x-resumo.sem-chinesas strong { color: inherit; }
   .brasil h3, .brasil #x-resumo { min-height: 1.15em; }
 
-  #x-mapa svg { display: block; width: 100%; height: auto; max-height: 620px; overflow: visible; margin-top: 8px; }
-  #x-mapa path { stroke: var(--superficie); stroke-width: .8; stroke-linejoin: round; cursor: pointer; }
-  #x-mapa :focus { outline: none; }
-  #x-mapa path:hover { filter: brightness(1.12); }
-  #x-mapa .halo, #x-mapa .escolhido, #x-mapa .foco { fill: none; pointer-events: none; vector-effect: non-scaling-stroke; }
-  #x-mapa .halo { stroke: var(--superficie); stroke-width: 5; }
-  #x-mapa .escolhido { stroke: var(--texto); stroke-width: 2.25; }
-  #x-mapa .foco { stroke: var(--destaque); stroke-width: 3; stroke-dasharray: 6 4; }
-  #x-mapa .falta-fundo { fill: var(--superficie); }
-  #x-mapa .falta-risco { fill: var(--listra); }
-  #x-mapa g.uf { pointer-events: none; }
-  #x-mapa g.fora { pointer-events: auto; cursor: pointer; }
-  #x-mapa .contorno { stroke: var(--contorno); stroke-width: .8; }
-  #x-mapa .da-vez { stroke: var(--texto); stroke-width: 2; }
-  #x-mapa .sem { display: none; }
-  #x-mapa line { stroke: var(--contorno); stroke-width: .8; pointer-events: none; }
-  #x-mapa text { font: 600 13px var(--fonte-texto); text-anchor: middle; dominant-baseline: central; fill: var(--texto); pointer-events: none; }
+  .mapa { display: block; width: 100%; height: auto; max-height: 620px; overflow: visible; margin-top: 8px; }
+  .mapa path { stroke: var(--superficie); stroke-width: .8; stroke-linejoin: round; cursor: pointer; }
+  .mapa :focus { outline: none; }
+  .mapa path:hover { filter: brightness(1.12); }
+  .mapa .halo, .mapa .escolhido, .mapa .foco { fill: none; pointer-events: none; vector-effect: non-scaling-stroke; }
+  .mapa .halo { stroke: var(--superficie); stroke-width: 5; }
+  .mapa .escolhido { stroke: var(--texto); stroke-width: 2.25; }
+  .mapa .foco { stroke: var(--destaque); stroke-width: 3; stroke-dasharray: 6 4; }
+  .mapa .falta-fundo { fill: var(--superficie); }
+  .mapa .falta-risco { fill: var(--listra); }
+  .mapa g.uf { pointer-events: none; }
+  .mapa g.fora { pointer-events: auto; cursor: pointer; }
+  .mapa .contorno { stroke: var(--contorno); stroke-width: .8; }
+  .mapa .da-vez { stroke: var(--texto); stroke-width: 2; }
+  .mapa .sem { display: none; }
+  .mapa line { stroke: var(--contorno); stroke-width: .8; pointer-events: none; }
+  .mapa text { font: 600 13px var(--fonte-texto); text-anchor: middle; dominant-baseline: central; fill: var(--texto); pointer-events: none; }
+  .padroes { position: absolute; }
+  #x-onde { margin-block: auto; }
+
+  /* A place in a list: the brand that leads it, or the position of the chosen model, in a small circle */
+  .selo { display: grid; place-items: center; flex: none; width: 20px; height: 20px; border-radius: 50%; overflow: hidden; }
+  .selo img { display: block; width: 100%; height: 100%; }
+  .selo.vazio { background: repeating-linear-gradient(135deg, var(--superficie) 0 3px, var(--listra) 3px 4px); }
+  .selo.posicao b { display: grid; place-items: center; width: 100%; height: 100%; font-size: 11px; font-weight: 700; color: var(--texto); background: color-mix(in srgb, var(--superficie) 72%, transparent); }
+  .cidades button, .fatias button { min-height: 0; border: 0; padding: 0 4px; background: none; text-align: left; font-size: 14px; align-items: center; }
+  .cidades button:hover, .fatias button:hover { background: var(--passar); }
+  .cidades [aria-pressed=true], .fatias [aria-pressed=true] { background: var(--passar); }
+  .cidades .nome, .fatias .nome { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cidades [aria-pressed=true] .nome, .fatias [aria-pressed=true] .nome { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+  .cidades { columns: 3; column-gap: 10px; margin-top: 4px; }
+  .cidades button { display: grid; grid-template-columns: 22px 18px minmax(0, 1fr); gap: 7px; width: 100%; height: 22px; break-inside: avoid; }
+  .cidades .selo { width: 18px; height: 18px; }
+  .cidades .sigla { font-size: 12px; font-weight: 600; color: var(--texto-2); }
+
+  /* Two shares of the same whole: cars (full circle) and people (empty circle) */
+  .fatias .cabeca, .fatias button { display: grid; gap: 8px; width: 100%; padding: 0 4px; }
+  .capitais .cabeca, .capitais button { grid-template-columns: 20px minmax(92px, 118px) minmax(0, 1fr) 62px 90px; }
+  .regioes .cabeca, .regioes button { grid-template-columns: 96px minmax(0, 1fr) 62px 90px 84px; }
+  .capitais button { height: 27px; }
+  .regioes button { height: 30px; }
+  .fatias .cabeca { margin: 6px 0 2px; font-size: 13px; font-weight: 400; color: var(--texto-2); text-align: right; white-space: nowrap; }
+  .fatias .cabeca .carros::before, .fatias .cabeca .gente::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 50%; border: 2px solid var(--destaque); }
+  .fatias .cabeca .carros::before, .plano .carros { background: var(--destaque); }
+  .fatias .valor, .fatias b { text-align: right; font-variant-numeric: tabular-nums; }
+  .fatias b { font-weight: 600; }
+  .fatias .valor { color: var(--texto-2); }
+  .plano { position: relative; height: 100%; margin: 0 7px; background: linear-gradient(var(--borda) 0 0) 0 50% / 100% 1px no-repeat; }
+  .plano i { position: absolute; top: 50%; transition: left .25s ease-out, width .25s ease-out; }
+  .plano .liga { height: 3px; margin-top: -1.5px; background: color-mix(in srgb, var(--destaque) 45%, var(--superficie)); }
+  .plano .carros, .plano .gente { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--destaque); }
+  .plano .gente { background: var(--superficie); }
+
   /* The legend is a small table. It takes the height left beside the ranking, so both cards end together. */
   #x-legenda { padding-top: 12px; font-size: 14px; }
   #x-legenda p { margin: 0 0 6px; font-weight: 600; }
   #x-legenda ul { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-rows: minmax(22px, 30px); height: 184px; }
   .brasil:has(#x-lideres:not([hidden])) #x-legenda ul { height: 140px; }   /* room for the button, so the card does not grow */
-  #x-mapa { margin-block: auto; }
+  
   #x-legenda li { display: grid; grid-template-columns: 28px minmax(76px, max-content) 24px minmax(0, 1fr); gap: 10px; align-items: center; }
   #x-legenda li:has(.parte) { grid-template-columns: 28px 136px 48px minmax(0, 1fr); }
   #x-legenda b { font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
@@ -87,6 +131,8 @@
   #x-legenda .pontos { display: flex; flex-wrap: wrap; gap: 4px; }
   #x-legenda .pontos i { width: 12px; height: 12px; border-radius: 50%; background: currentColor; cursor: pointer; }
   #x-legenda .pontos .da-vez { outline: 2px solid var(--texto); outline-offset: 1px; }
+  #x-legenda.em-linha ul { display: flex; flex-wrap: wrap; gap: 6px 16px; height: auto; }
+  #x-legenda.em-linha li { display: flex; gap: 6px; }
   #x-legenda .parte { color: var(--texto-2); font-size: 13px; }
   #x-lideres { font-weight: 500; }
 
@@ -114,6 +160,9 @@
   .lista { position: relative; height: 640px; }
   .lista button { position: absolute; left: 0; top: 0; width: 100%; height: 32px; min-height: 0; border: 0; padding: 0 4px; background: none; display: grid; grid-template-columns: 26px minmax(96px, 150px) minmax(0, 1fr) 68px; gap: 8px; align-items: center; text-align: left; font-size: 14px; transition: transform .25s ease-out, opacity .2s; }
   .lista button:hover, .lista .marcado { background: var(--passar); }
+  .lista[data-vazio]:not([data-vazio=""])::before { content: attr(data-vazio); color: var(--texto-2); }
+  .lista.dez button { height: 64px; grid-template-columns: 22px 100px minmax(96px, 130px) minmax(0, 1fr) 62px; }
+  .lista.dez img { display: block; object-fit: contain; }
   .lista b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .lista .pos, .lista .muda { color: var(--texto-2); font-variant-numeric: tabular-nums; }
   .lista .muda { font-size: 13px; white-space: nowrap; display: grid; grid-template-columns: 1.3em 2ch; justify-content: end; column-gap: 3px; }   /* the arrow has its own column, so it does not move with two digits */
@@ -138,6 +187,7 @@
   .grade { display: grid; gap: 2px; align-items: center; font-size: 13px; }
   .grade b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .grade button { min-height: 0; height: 26px; padding: 0; border: 0; border-radius: 2px; }
+  .grade.dez button { height: 54px; }
   .grade button.nome { background: none; text-align: left; font-size: 13px; }
   .grade .vazio { background: repeating-linear-gradient(135deg, var(--superficie) 0 3px, var(--listra) 3px 4px); }
   .grade .agora { box-shadow: inset 0 0 0 2px var(--texto); }
@@ -155,6 +205,10 @@
     #x-tocar { justify-self: start; }
 }
 @media (max-width: 900px) {
+  .niveis { gap: 0 20px; }
+  .niveis .nota { width: 100%; margin: 6px 0; }
+  .lista.dez button { grid-template-columns: 18px 76px minmax(76px, 100px) minmax(0, 1fr) 50px; gap: 6px; }
+  .lista.dez img { width: 76px; height: 38px; }
   #x-legenda ul, .brasil:has(#x-lideres:not([hidden])) #x-legenda ul { height: auto; }
   #x-vista { min-height: 0; }
   .colunas-painel { grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -170,6 +224,18 @@
   .lista button { grid-template-columns: 22px minmax(88px, 116px) minmax(0, 1fr) 56px; gap: 6px; }
 }
 @media (max-width: 600px) {
+  .niveis { justify-content: space-between; }
+  .niveis button { font-size: 16px; }
+  h3 { font-size: 1.2rem; }
+  .cidades { columns: 2; }
+  .cidades button { height: 30px; }
+  .capitais .cabeca, .capitais button { grid-template-columns: 20px 108px minmax(0, 1fr) 46px 76px; gap: 6px; }
+  .regioes .cabeca, .regioes button { grid-template-columns: 96px minmax(0, 1fr) 50px 78px; gap: 6px; }
+  .regioes button > :last-child, .regioes .cabeca > :last-child { display: none; }   /* no room for the cars per 100 thousand */
+  .fatias .cabeca { font-size: 12px; }
+  .lista.dez { height: 440px; }
+  .lista.dez button { height: 44px; grid-template-columns: 22px minmax(88px, 116px) minmax(0, 1fr) 56px; }
+  .lista.dez img, .lista.dez .pos + span:empty { display: none; }
   .tempo { grid-template-columns: minmax(0, 1fr); }
   .passador { grid-template-columns: 44px minmax(0, 1.5fr) minmax(0, 1fr) 44px; }
   .passador select { font-size: 16px; padding: 0 28px 0 10px; }

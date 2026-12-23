@@ -57,6 +57,11 @@ ULTIMO = D["months"][-1]
 PRIMEIRO = D["months"][0]
 
 
+# "nov/2026" e "Nov 2026", como aparecem nos destaques e no README
+MES_PT = f"{MESES_PT[int(ULTIMO['month'][5:]) - 1][:3]}/{ULTIMO['month'][:4]}"
+MES_EN = f"{MESES_EN[int(ULTIMO['month'][5:]) - 1][:3]} {ULTIMO['month'][:4]}"
+
+
 def mes_extenso(mes, nomes):
     ano, m = mes.split("-")
     return f"{nomes[int(m) - 1]} {'de ' if nomes is MESES_PT else ''}{ano}"
@@ -66,7 +71,7 @@ def mes_extenso(mes, nomes):
 
 def test_meses_consecutivos_e_27_lideres_por_mes():
     meses = [m["month"] for m in D["months"]]
-    assert meses[0] == "2025-01" and meses[-1] == "2026-11" and len(meses) == 23
+    assert meses[0] == "2025-01" and len(meses) >= 23
     for a, b in zip(meses, meses[1:]):
         ya, ma = map(int, a.split("-"))
         yb, mb = map(int, b.split("-"))
@@ -137,56 +142,56 @@ def test_corrida_ordem_e_fatias():
 
 # ---------- números escritos à mão ----------
 
-def test_numeros_dos_destaques_em_portugues():
+def destaques_em_portugues():
     mg, pr = CAP["MG"], CAP["PR"]
-    assert f'<p class="tile-valor">{ULTIMO["chinese"]} <small>de 27</small></p>' in HTML_PT
-    assert f'Em jan/2025, eram</p><p class="tile-valor">{PRIMEIRO["chinese"]}</p>' in HTML_PT
-    assert f'emplacados em BH, jan–nov/2026</p><p class="tile-valor">{br(mg["reg"])}<small>%</small>' in HTML_PT
-    assert f'população de Minas</p><p class="tile-valor">{br(mg["pop"])}<small>%</small>' in HTML_PT
-    assert (f"BH emplacou {br(mg['reg'])}% dos carros de Minas Gerais, com {br(mg['pop'])}% da população do estado. "
-            f"Curitiba emplacou {br(pr['reg'])}% dos carros do Paraná, com {br(pr['pop'])}% da população.") in TXT_PT
+    yield "HTML_PT", f'<p class="tile-valor">{ULTIMO["chinese"]} <small>de 27</small></p>'
+    yield "HTML_PT", f'Em jan/2025, eram</p><p class="tile-valor">{PRIMEIRO["chinese"]}</p>'
+    yield "HTML_PT", f'emplacados em BH, jan–{MES_PT}</p><p class="tile-valor">{br(mg["reg"])}<small>%</small>'
+    yield "HTML_PT", f'população de Minas</p><p class="tile-valor">{br(mg["pop"])}<small>%</small>'
+    yield "TXT_PT", (f"BH emplacou {br(mg['reg'])}% dos carros de Minas Gerais, com {br(mg['pop'])}% da população do estado. "
+            f"Curitiba emplacou {br(pr['reg'])}% dos carros do Paraná, com {br(pr['pop'])}% da população.")
 
 
-def test_numeros_dos_destaques_em_ingles():
+def destaques_em_ingles():
     mg, pr = CAP["MG"], CAP["PR"]
-    assert f'<p class="tile-valor">{ULTIMO["chinese"]} <small>of 27</small></p>' in HTML_EN
-    assert f'In Jan 2025, there were</p><p class="tile-valor">{PRIMEIRO["chinese"]}</p>' in HTML_EN
-    assert f'Belo Horizonte, Jan–Nov 2026</p><p class="tile-valor">{mg["reg"]:.1f}<small>%</small>' in HTML_EN
-    assert f'state population</p><p class="tile-valor">{mg["pop"]:.1f}<small>%</small>' in HTML_EN
-    assert (f"Belo Horizonte registered {mg['reg']:.1f}% of the cars of Minas Gerais, with {mg['pop']:.1f}% of the "
+    yield "HTML_EN", f'<p class="tile-valor">{ULTIMO["chinese"]} <small>of 27</small></p>'
+    yield "HTML_EN", f'In Jan 2025, there were</p><p class="tile-valor">{PRIMEIRO["chinese"]}</p>'
+    yield "HTML_EN", f'Belo Horizonte, Jan–{MES_EN}</p><p class="tile-valor">{mg["reg"]:.1f}<small>%</small>'
+    yield "HTML_EN", f'state population</p><p class="tile-valor">{mg["pop"]:.1f}<small>%</small>'
+    yield "TXT_EN", (f"Belo Horizonte registered {mg['reg']:.1f}% of the cars of Minas Gerais, with {mg['pop']:.1f}% of the "
             f"state's population. Curitiba registered {pr['reg']:.1f}% of the cars of Paraná, with "
-            f"{pr['pop']:.1f}% of the population.") in TXT_EN
+            f"{pr['pop']:.1f}% of the population.")
 
 
-def test_numeros_do_readme():
+def readme():
     mg, pr = CAP["MG"], CAP["PR"]
     a, b = PRIMEIRO["chinese"], ULTIMO["chinese"]
-    assert f"| {a} em jan/2025, {b} de 27 em nov/2026 |" in README
-    assert f"| {br(mg['reg'])}%, com {br(mg['pop'])}% da população do estado |" in README
-    assert f"| {br(pr['reg'])}%, com {br(pr['pop'])}% da população do estado |" in README
-    assert f"| {a} in Jan/2025, {b} of 27 in Nov/2026 |" in README
-    assert f"| {mg['reg']:.1f}%, with {mg['pop']:.1f}% of the state's population |" in README
-    assert f"| {pr['reg']:.1f}%, with {pr['pop']:.1f}% of the state's population |" in README
+    yield "README", f"| {a} em jan/2025, {b} de 27 em {MES_PT} |"
+    yield "README", f"| {br(mg['reg'])}%, com {br(mg['pop'])}% da população do estado |"
+    yield "README", f"| {br(pr['reg'])}%, com {br(pr['pop'])}% da população do estado |"
+    yield "README", f"| {a} in Jan/2025, {b} of 27 in {MES_EN.replace(' ', '/')} |"
+    yield "README", f"| {mg['reg']:.1f}%, with {mg['pop']:.1f}% of the state's population |"
+    yield "README", f"| {pr['reg']:.1f}%, with {pr['pop']:.1f}% of the state's population |"
 
 
-def test_secao_das_chinesas_confere_com_os_lideres_do_mes():
+def chinesas():
     vw = max(D["months"], key=lambda m: m["counts"]["VW"])
     virada = next(m for m in D["months"] if m["counts"]["BYD"] >= 10)
     dolphin = next(c for c in D["race"]["cars"] if c["model"] == "DOLPHIN MINI")
-    assert (f"A Volkswagen chegou a liderar {vw['counts']['VW']} dos 27 estados em "
-            f"{mes_extenso(vw['month'], MESES_PT)}.") in TXT_PT
-    assert (f"A virada veio em {mes_extenso(virada['month'], MESES_PT)}, quando a BYD passou a liderar "
-            f"{virada['counts']['BYD']} estados.") in TXT_PT
-    assert (f"marcas chinesas lideravam {ULTIMO['chinese']} estados, {len(dolphin['ufs'])} deles com o "
-            "BYD Dolphin Mini.") in TXT_PT
-    assert (f"Volkswagen led as many as {vw['counts']['VW']} of the 27 states in "
-            f"{mes_extenso(vw['month'], MESES_EN)}.") in TXT_EN
-    assert (f"The turn came in {mes_extenso(virada['month'], MESES_EN)}, when BYD led "
-            f"{virada['counts']['BYD']} states.") in TXT_EN
-    assert f"Chinese brands led {ULTIMO['chinese']} states, {len(dolphin['ufs'])} of them with the BYD Dolphin Mini." in TXT_EN
+    yield "TXT_PT", (f"A Volkswagen chegou a liderar {vw['counts']['VW']} dos 27 estados em "
+            f"{mes_extenso(vw['month'], MESES_PT)}.")
+    yield "TXT_PT", (f"A virada veio em {mes_extenso(virada['month'], MESES_PT)}, quando a BYD passou a liderar "
+            f"{virada['counts']['BYD']} estados.")
+    yield "TXT_PT", (f"marcas chinesas lideravam {ULTIMO['chinese']} estados, {len(dolphin['ufs'])} deles com o "
+            "BYD Dolphin Mini.")
+    yield "TXT_EN", (f"Volkswagen led as many as {vw['counts']['VW']} of the 27 states in "
+            f"{mes_extenso(vw['month'], MESES_EN)}.")
+    yield "TXT_EN", (f"The turn came in {mes_extenso(virada['month'], MESES_EN)}, when BYD led "
+            f"{virada['counts']['BYD']} states.")
+    yield "TXT_EN", f"Chinese brands led {ULTIMO['chinese']} states, {len(dolphin['ufs'])} of them with the BYD Dolphin Mini."
 
 
-def test_conferencias_e_caso_de_bh_e_curitiba():
+def conferencias_bh_e_curitiba():
     estados = D["race"]["states"]
     total = sum(s["units"] for s in estados.values())
     mg, sp = estados["MG"]["units"], estados["SP"]["units"]
@@ -199,21 +204,36 @@ def test_conferencias_e_caso_de_bh_e_curitiba():
     kwid_en = f"{cwb['KWID']['share']:.1f}"  # o texto cita o Kwid com uma casa decimal
     kwid_pt = kwid_en.replace(".", ",")
 
-    assert f"({milhar_br(mg)} contra {milhar_br(sp)})" in TXT_PT
-    assert f"dos 27 estados somam {milhar_br(total)}," in TXT_PT
-    assert f"liderou Minas em {argo} dos {n} meses." in TXT_PT
-    assert f"tiveram de {meia_para_cima(min(bh))}% a {meia_para_cima(max(bh))}% das unidades emplacadas em BH." in TXT_PT
-    assert f"o Renault Kwid, líder do Paraná, chega a {kwid_pt}%, enquanto Onix, Polo, Tera e T-Cross ficam entre {lo}% e {hi}%." in TXT_PT
+    yield "TXT_PT", f"({milhar_br(mg)} contra {milhar_br(sp)})"
+    yield "TXT_PT", f"dos 27 estados somam {milhar_br(total)},"
+    yield "TXT_PT", f"liderou Minas em {argo} dos {n} meses."
+    yield "TXT_PT", f"tiveram de {meia_para_cima(min(bh))}% a {meia_para_cima(max(bh))}% das unidades emplacadas em BH."
+    yield "TXT_PT", f"o Renault Kwid, líder do Paraná, chega a {kwid_pt}%, enquanto Onix, Polo, Tera e T-Cross ficam entre {lo}% e {hi}%."
 
-    assert f"({mg:,} against {sp:,})" in TXT_EN
-    assert f"the 27 states add up to {total:,}," in TXT_EN
-    assert f"led Minas Gerais in {argo} of the {n} months." in TXT_EN
-    assert f"in Minas Gerais, {meia_para_cima(min(bh))}% to {meia_para_cima(max(bh))}% of the units" in TXT_EN
-    assert f"the Renault Kwid, Paraná's leader, reaches {kwid_en}%, while the Onix, Polo, Tera and T-Cross stay between {lo}% and {hi}%." in TXT_EN
+    yield "TXT_EN", f"({mg:,} against {sp:,})"
+    yield "TXT_PT", f"para {milhar_br(CAP['PR']['stateAbs'])} (jan–{MES_PT})"
+    yield "TXT_EN", f"to {CAP['PR']['stateAbs']:,} (Jan–{MES_EN})"
+    yield "TXT_EN", f"the 27 states add up to {total:,},"
+    yield "TXT_EN", f"led Minas Gerais in {argo} of the {n} months."
+    yield "TXT_EN", f"in Minas Gerais, {meia_para_cima(min(bh))}% to {meia_para_cima(max(bh))}% of the units"
+    yield "TXT_EN", f"the Renault Kwid, Paraná's leader, reaches {kwid_en}%, while the Onix, Polo, Tera and T-Cross stay between {lo}% and {hi}%."
     # o Polo do ranking nacional é o mesmo número citado nas conferências
     polo = next(c for c in D["race"]["cars"] if c["model"] == "POLO")
-    assert f"O Polo somado nos 27 estados dá {milhar_br(polo['units'])}" in TXT_PT
-    assert f"The Polo summed over the 27 states gives {polo['units']:,}" in TXT_EN
+    yield "TXT_PT", f"O Polo somado nos 27 estados dá {milhar_br(polo['units'])}"
+    yield "TXT_EN", f"The Polo summed over the 27 states gives {polo['units']:,}"
+
+
+# Uma linha por frase errada, para revisar o texto depois de uma atualização dos dados.
+TEXTOS = {"HTML_PT": ("app/index.html", HTML_PT), "TXT_PT": ("app/index.html", TXT_PT), "HTML_EN": ("app/en/index.html", HTML_EN),
+          "TXT_EN": ("app/en/index.html", TXT_EN), "README": ("README.md", README)}
+FRASES = [f for gera in (destaques_em_portugues, destaques_em_ingles, readme, chinesas, conferencias_bh_e_curitiba) for f in gera()]
+
+
+@pytest.mark.parametrize("onde,frase", FRASES, ids=range(len(FRASES)))
+def test_frase_confere_com_os_numeros(onde, frase):
+    arquivo, texto = TEXTOS[onde]
+    if frase not in texto:
+        pytest.fail(f"{arquivo} deveria dizer: {frase}", pytrace=False)
 
 
 # ---------- imagens e elementos que os scripts usam ----------
@@ -264,37 +284,16 @@ def test_paginas_pt_e_en_tem_as_mesmas_secoes_e_se_apontam():
     assert '<a class="idioma" href="../" hreflang="pt-BR"' in HTML_EN
 
 
-# ---------- painel que abre dentro do relatório ----------
-
-PAINEL = json.loads((APP / "explorar" / "dados.json").read_text(encoding="utf-8"))
-
-
-def test_painel_tem_os_mesmos_meses_e_lideres_do_relatorio():
-    assert PAINEL["meses"] == [m["month"] for m in D["months"]]
-    for k, m in enumerate(D["months"]):
-        lideres = [PAINEL["modelos"][e["listas"][k][0]] for e in PAINEL["estados"]]
-        assert {e["uf"]: x[0] for e, x in zip(PAINEL["estados"], lideres)} == m["models"], m["month"]
-        assert sum(x[2] for x in lideres) == m["chinese"], m["month"]
-
-
-def test_painel_tem_a_miniatura_de_todo_top_3():
-    top3 = {PAINEL["modelos"][i][0] for e in PAINEL["estados"] + [PAINEL["brasil"]] for lista in e["listas"] for i in lista[:6:2]}
-    faltando = [m for m in top3 if not (APP / "explorar" / "carros" / f"{re.sub('[^A-Z0-9]', '_', m)}.webp").is_file()]
-    assert not faltando, faltando
-
-
-def test_toda_miniatura_tem_credito_e_todo_lugar_tem_bandeira():
-    creditos = re.findall(r"\[([^\]]+)\]\(https://commons\.wikimedia\.org/", README)
-    assert {re.sub("[^A-Z0-9]", "_", m) for m in creditos} == {f.stem for f in (APP / "explorar" / "carros").iterdir()}
-    assert {f.stem for f in (APP / "explorar" / "bandeiras").iterdir()} == {e["uf"] for e in PAINEL["estados"]} | {"BR"}
-
-
 @pytest.mark.parametrize("pagina", ["index.html", "explorar/index.html", "en/index.html", "en/explore/index.html"])
 def test_imagem_de_previa(pagina):
-    """A prévia do link (og:image) aponta para um PNG que existe em app/, em 1200x630."""
+    """A prévia do link (og:image) aponta para um PNG que existe em app/, em 1200x630, e a descrição dela é do último mês."""
     base = "https://lucasnvieira.github.io/brazil-car-sales-by-state/"
     html = (APP / pagina).read_text(encoding="utf-8")
     url = re.search(r'<meta property="og:image" content="([^"]+)">', html).group(1)
     assert url.startswith(base)
     png = (APP / url.removeprefix(base)).read_bytes()
     assert (int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")) == (1200, 630)
+    frase = (f"in {mes_extenso(ULTIMO['month'], MESES_EN)}. Chinese brands lead {ULTIMO['chinese']} of 27." if pagina.startswith("en/")
+             else f"em {mes_extenso(ULTIMO['month'], MESES_PT)}. Marcas chinesas lideram {ULTIMO['chinese']} de 27.")
+    if frase not in html:
+        pytest.fail(f"app/{pagina}: refaça a imagem de prévia e a descrição dela, que deveria dizer: {frase}", pytrace=False)

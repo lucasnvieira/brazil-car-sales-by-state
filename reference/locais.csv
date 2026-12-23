@@ -1,0 +1,129 @@
+local,nivel,nome,nome_no_site,capital,uf,regiao,populacao_2022,desde
+BR,pais,Brasil,,False,,,,2025-01
+AC,estado,Acre,,False,AC,Norte,830018,2025-01
+AL,estado,Alagoas,,False,AL,Nordeste,3127683,2025-01
+AP,estado,Amapá,,False,AP,Norte,733759,2025-01
+AM,estado,Amazonas,,False,AM,Norte,3941613,2025-01
+BA,estado,Bahia,,False,BA,Nordeste,14141626,2025-01
+CE,estado,Ceará,,False,CE,Nordeste,8794957,2025-01
+DF,estado,Distrito Federal,,False,DF,Centro-Oeste,2817381,2025-01
+ES,estado,Espírito Santo,,False,ES,Sudeste,3833712,2025-01
+GO,estado,Goiás,,False,GO,Centro-Oeste,7056495,2025-01
+MA,estado,Maranhão,,False,MA,Nordeste,6776699,2025-01
+MT,estado,Mato Grosso,,False,MT,Centro-Oeste,3658649,2025-01
+MS,estado,Mato Grosso do Sul,,False,MS,Centro-Oeste,2757013,2025-01
+MG,estado,Minas Gerais,,False,MG,Sudeste,20539989,2025-01
+PA,estado,Pará,,False,PA,Norte,8120131,2025-01
+PB,estado,Paraíba,,False,PB,Nordeste,3974687,2025-01
+PR,estado,Paraná,,False,PR,Sul,11444380,2025-01
+PE,estado,Pernambuco,,False,PE,Nordeste,9058931,2025-01
+PI,estado,Piauí,,False,PI,Nordeste,3271199,2025-01
+RJ,estado,Rio de Janeiro,,False,RJ,Sudeste,16055174,2025-01
+RN,estado,Rio Grande do Norte,,False,RN,Nordeste,3302729,2025-01
+RS,estado,Rio Grande do Sul,,False,RS,Sul,10882965,2025-01
+RO,estado,Rondônia,,False,RO,Norte,1581196,2025-01
+RR,estado,Roraima,,False,RR,Norte,636707,2025-01
+SC,estado,Santa Catarina,,False,SC,Sul,7610361,2025-01
+SP,estado,São Paulo,,False,SP,Sudeste,44411238,2025-01
+SE,estado,Sergipe,,False,SE,Nordeste,2210004,2025-01
+TO,estado,Tocantins,,False,TO,Norte,1511460,2025-01
+SP-São Paulo,cidade,São Paulo,,True,SP,Sudeste,11451999,2025-01
+RJ-Rio de Janeiro,cidade,Rio de Janeiro,,True,RJ,Sudeste,6211223,2025-01
+DF-Brasília,cidade,Brasília,,True,DF,Centro-Oeste,2817381,2025-01
+CE-Fortaleza,cidade,Fortaleza,,True,CE,Nordeste,2428708,2025-01
+BA-Salvador,cidade,Salvador,,True,BA,Nordeste,2417678,2025-01
+MG-Belo Horizonte,cidade,Belo Horizonte,,True,MG,Sudeste,2315560,2025-01
+AM-Manaus,cidade,Manaus,,True,AM,Norte,2063689,2025-01
+PR-Curitiba,cidade,Curitiba,,True,PR,Sul,1773718,2025-01
+PE-Recife,cidade,Recife,,True,PE,Nordeste,1488920,2025-01
+GO-Goiânia,cidade,Goiânia,,True,GO,Centro-Oeste,1437366,2025-01
+RS-Porto Alegre,cidade,Porto Alegre,,True,RS,Sul,1332845,2025-01
+PA-Belém,cidade,Belém,,True,PA,Norte,1303403,2025-01
+SP-Guarulhos,cidade,Guarulhos,,False,SP,Sudeste,1291771,2025-01
+SP-Campinas,cidade,Campinas,,False,SP,Sudeste,1139047,2025-01
+MA-São Luís,cidade,São Luís,,True,MA,Nordeste,1037775,2025-01
+AL-Maceió,cidade,Maceió,,True,AL,Nordeste,957916,2025-01
+MS-Campo Grande,cidade,Campo Grande,,True,MS,Centro-Oeste,898100,2025-01
+RJ-São Gonçalo,cidade,São Gonçalo,,False,RJ,Sudeste,896744,2025-01
+PI-Teresina,cidade,Teresina,,True,PI,Nordeste,866300,2025-01
+PB-João Pessoa,cidade,João Pessoa,,True,PB,Nordeste,833932,2025-01
+SP-São Bernardo do Campo,cidade,São Bernardo do Campo,,False,SP,Sudeste,810729,2025-01
+RJ-Duque de Caxias,cidade,Duque de Caxias,,False,RJ,Sudeste,808161,2025-01
+RJ-Nova Iguaçu,cidade,Nova Iguaçu,,False,RJ,Sudeste,785867,2025-01
+RN-Natal,cidade,Natal,,True,RN,Nordeste,751300,2025-01
+SP-Santo André,cidade,Santo André,,False,SP,Sudeste,748919,2025-01
+SP-Osasco,cidade,Osasco,,False,SP,Sudeste,728615,2025-01
+SP-Sorocaba,cidade,Sorocaba,,False,SP,Sudeste,723682,2025-01
+MG-Uberlândia,cidade,Uberlândia,,False,MG,Sudeste,713224,2025-01
+SP-Ribeirão Preto,cidade,Ribeirão Preto,,False,SP,Sudeste,698642,2025-01
+SP-São José dos Campos,cidade,São José dos Campos,,False,SP,Sudeste,697054,2025-01
+MT-Cuiabá,cidade,Cuiabá,,True,MT,Centro-Oeste,650877,2025-01
+PE-Jaboatão dos Guararapes,cidade,Jaboatão dos Guararapes,,False,PE,Nordeste,644037,2025-01
+MG-Contagem,cidade,Contagem,,False,MG,Sudeste,621863,2025-01
+SC-Joinville,cidade,Joinville,,False,SC,Sul,616317,2025-01
+BA-Feira de Santana,cidade,Feira de Santana,,False,BA,Nordeste,616272,2025-01
+SE-Aracaju,cidade,Aracaju,,True,SE,Nordeste,602757,2025-01
+PR-Londrina,cidade,Londrina,,False,PR,Sul,555965,2025-01
+MG-Juiz de Fora,cidade,Juiz de Fora,,False,MG,Sudeste,540756,2025-01
+SC-Florianópolis,cidade,Florianópolis,,True,SC,Sul,537211,2025-01
+GO-Aparecida de Goiânia,cidade,Aparecida de Goiânia,,False,GO,Centro-Oeste,527796,2025-01
+ES-Serra,cidade,Serra,,False,ES,Sudeste,520653,2025-01
+RJ-Belford Roxo,cidade,Belford Roxo,,False,RJ,Sudeste,483087,2025-01
+RJ-Niterói,cidade,Niterói,,False,RJ,Sudeste,481749,2025-01
+SP-São José do Rio Preto,cidade,São José do Rio Preto,,False,SP,Sudeste,480393,2025-01
+PA-Ananindeua,cidade,Ananindeua,,False,PA,Norte,478778,2025-01
+ES-Vila Velha,cidade,Vila Velha,,False,ES,Sudeste,467722,2025-01
+RS-Caxias do Sul,cidade,Caxias do Sul,,False,RS,Sul,463501,2025-01
+RO-Porto Velho,cidade,Porto Velho,,True,RO,Norte,460434,2025-01
+SP-Mogi das Cruzes,cidade,Mogi das Cruzes,,False,SP,Sudeste,451505,2025-01
+SP-Jundiaí,cidade,Jundiaí,,False,SP,Sudeste,443221,2025-01
+AP-Macapá,cidade,Macapá,,True,AP,Norte,442933,2025-01
+RJ-São João de Meriti,cidade,São João de Meriti,,False,RJ,Sudeste,440962,2025-01
+SP-Piracicaba,cidade,Piracicaba,,False,SP,Sudeste,423323,2025-01
+PB-Campina Grande,cidade,Campina Grande,,False,PB,Nordeste,419379,2025-01
+SP-Santos,cidade,Santos,,False,SP,Sudeste,418608,2025-01
+SP-Mauá,cidade,Mauá,,False,SP,Sudeste,418261,2025-01
+MG-Montes Claros,cidade,Montes Claros,,False,MG,Sudeste,414240,2025-01
+RR-Boa Vista,cidade,Boa Vista,,True,RR,Norte,413486,2025-01
+MG-Betim,cidade,Betim,,False,MG,Sudeste,411846,2025-01
+PR-Maringá,cidade,Maringá,,False,PR,Sul,409657,2025-01
+GO-Anápolis,cidade,Anápolis,,False,GO,Centro-Oeste,398869,2025-01
+SP-Diadema,cidade,Diadema,,False,SP,Sudeste,393237,2025-01
+SP-Carapicuíba,cidade,Carapicuíba,,False,SP,Sudeste,386984,2025-01
+PE-Petrolina,cidade,Petrolina,,False,PE,Nordeste,386791,2025-01
+SP-Bauru,cidade,Bauru,,False,SP,Sudeste,379146,2025-01
+PE-Caruaru,cidade,Caruaru,,False,PE,Nordeste,378048,2025-01
+BA-Vitória da Conquista,cidade,Vitória da Conquista,,False,BA,Nordeste,370879,2025-01
+SP-Itaquaquecetuba,cidade,Itaquaquecetuba,,False,SP,Sudeste,369275,2025-01
+AC-Rio Branco,cidade,Rio Branco,,True,AC,Norte,364756,2025-01
+SC-Blumenau,cidade,Blumenau,,False,SC,Sul,361261,2025-01
+PR-Ponta Grossa,cidade,Ponta Grossa,,False,PR,Sul,358371,2025-01
+CE-Caucaia,cidade,Caucaia,,False,CE,Nordeste,355679,2025-01
+ES-Cariacica,cidade,Cariacica,,False,ES,Sudeste,353491,2025-01
+SP-Franca,cidade,Franca,,False,SP,Sudeste,352536,2025-01
+PE-Olinda,cidade,Olinda,,False,PE,Nordeste,349976,2025-01
+SP-Praia Grande,cidade,Praia Grande,,False,SP,Sudeste,349935,2025-01
+PR-Cascavel,cidade,Cascavel,,False,PR,Sul,348051,2025-01
+RS-Canoas,cidade,Canoas,,False,RS,Sul,347657,2025-01
+PE-Paulista,cidade,Paulista,,False,PE,Nordeste,342167,2025-01
+MG-Uberaba,cidade,Uberaba,,False,MG,Sudeste,337836,2025-01
+PA-Santarém,cidade,Santarém,,False,PA,Norte,331942,2025-01
+SP-São Vicente,cidade,São Vicente,,False,SP,Sudeste,329911,2025-01
+MG-Ribeirão das Neves,cidade,Ribeirão das Neves,,False,MG,Sudeste,329794,2025-01
+PR-São José dos Pinhais,cidade,São José dos Pinhais,,False,PR,Sul,329628,2025-01
+RS-Pelotas,cidade,Pelotas,,False,RS,Sul,325685,2025-01
+ES-Vitória,cidade,Vitória,,True,ES,Sudeste,322869,2025-01
+SP-Barueri,cidade,Barueri,,False,SP,Sudeste,316473,2025-01
+SP-Taubaté,cidade,Taubaté,,False,SP,Sudeste,310739,2025-01
+SP-Suzano,cidade,Suzano,,False,SP,Sudeste,307429,2025-01
+TO-Palmas,cidade,Palmas,,True,TO,Norte,302692,2025-01
+BA-Camaçari,cidade,Camaçari,,False,BA,Nordeste,300372,2025-01
+MT-Várzea Grande,cidade,Várzea Grande,,False,MT,Centro-Oeste,300078,2025-01
+SP-Limeira,cidade,Limeira,,False,SP,Sudeste,291869,2025-01
+SP-Guarujá,cidade,Guarujá,,False,SP,Sudeste,287634,2025-01
+CE-Juazeiro do Norte,cidade,Juazeiro do Norte,,False,CE,Nordeste,286120,2025-01
+PR-Foz do Iguaçu,cidade,Foz do Iguaçu,,False,PR,Sul,285415,2025-01
+SP-Sumaré,cidade,Sumaré,,False,SP,Sudeste,279545,2025-01
+RJ-Petrópolis,cidade,Petrópolis,,False,RJ,Sudeste,278881,2025-01
+SP-Cotia,cidade,Cotia,,False,SP,Sudeste,274413,2025-01
+RJ-Campos dos Goytacazes,cidade,Campos dos Goytacazes,Campos dos Goitacazes,False,RJ,Sudeste,483540,2025-01

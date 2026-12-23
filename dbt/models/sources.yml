@@ -8,9 +8,22 @@ sources:
         description: Top 20 per place and month. Fenabrave does not publish the models outside the list.
         meta:
           external_location: "read_csv('{{ var('bronze') }}/top20/*.csv', header = true, all_varchar = true)"
+      - name: coletas
+        description: One row per question answered by the site, with the number of models in the answer (0 = nobody registered a car there).
+        meta:
+          external_location: "read_csv('{{ var('bronze') }}/coletas/*.csv', header = true, all_varchar = true)"
       - name: totais
         description: Official totals (all models), published for only some months.
+      - name: acumulados
+        description: Official totals from January up to a month, for the states and the capitals.
+      - name: regioes
+        description: Share of each region in the country, from Fenabrave's monthly bulletin (PDF).
+  - name: referencia
+    description: The two tables kept in the repository, in reference/. They say what to collect and who makes each model.
+    meta:
+      external_location: "read_csv('{{ var('reference') }}/{name}.csv', header = true, all_varchar = true)"
+    tables:
       - name: locais
-        description: Every place that is queried each month.
+        description: Every place that is queried each month, and since when.
       - name: modelos
         description: Brand of each model. Fenabrave's list has only the model name.

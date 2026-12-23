@@ -1,0 +1,154 @@
+modelo,montadora,chinesa
+2000,Não identificada,False
+2008,Peugeot,False
+208,Peugeot,False
+320I,BMW,False
+911,Porsche,False
+A3,Audi,False
+A3 SEDAN,Audi,False
+A5,Audi,False
+AION ES,GAC,True
+AION UT,GAC,True
+AION V,GAC,True
+AION Y,GAC,True
+AIRCROSS,Citroën,False
+ARGO,Fiat,False
+ARGO X,Fiat,False
+ARRIZO 6,Caoa Chery,True
+ATTO 2,BYD,True
+ATTO 8,BYD,True
+AVENGER,Jeep,False
+B10,Leapmotor,True
+B5,Leapmotor,True
+BASALT,Citroën,False
+BOREAL,Renault,False
+BOXSTER,Porsche,False
+BRONCO,Ford,False
+C10,Leapmotor,True
+C3,Citroën,False
+C3 AIRCROSS,Citroën,False
+CAPTIVA,Chevrolet,False
+CAYENNE,Porsche,False
+CITY,Honda,False
+CITY HATCH,Honda,False
+CIVIC,Honda,False
+CLASSE C,Mercedes-Benz,False
+CLASSE GLA,Mercedes-Benz,False
+CLASSE GLB,Mercedes-Benz,False
+COMMANDER,Jeep,False
+COMPASS,Jeep,False
+COROLLA,Toyota,False
+COROLLA CROSS,Toyota,False
+CRETA,Hyundai,False
+CRONOS,Fiat,False
+CRV,Honda,False
+CS55,Changan,True
+CS75,Changan,True
+DEFENDER,Land Rover,False
+DOLPHIN,BYD,True
+DOLPHIN MINI,BYD,True
+DUSTER,Renault,False
+E-JS1,JAC,True
+E-KWID,Renault,False
+E2008,Peugeot,False
+EC40,Volvo,False
+ECLIPSE CROSS,Mitsubishi,False
+EQUINOX,Chevrolet,False
+EX2,Geely,True
+EX30,Volvo,False
+EX40,Volvo,False
+EX5,Geely,True
+EX5 EM-I,Geely,True
+EX90,Volvo,False
+FASTBACK,Fiat,False
+FORESTER,Subaru,False
+GLC,Mercedes-Benz,False
+GS3,GAC,True
+GS4,GAC,True
+HAVAL H6,GWM,True
+HAVAL H7,GWM,True
+HAVAL H9,GWM,True
+HB20,Hyundai,False
+HB20S,Hyundai,False
+HILUX SW4,Toyota,False
+HR-V,Honda,False
+HYPTEC HT,GAC,True
+I20,Hyundai,False
+IONIQ 5,Hyundai,False
+IX3,BMW,False
+JAECOO 5,Omoda Jaecoo,True
+JAECOO 7,Omoda Jaecoo,True
+JETTA,VW,False
+JIMNY SIERRA,Suzuki,False
+KAIT,Nissan,False
+KARDIAN,Renault,False
+KICKS,Nissan,False
+KING,BYD,True
+KOLEOS,Renault,False
+KWID,Renault,False
+MACAN,Porsche,False
+MAVERICK,Ford,False
+MG4,MG,True
+MOBI,Fiat,False
+MUSTANG,Ford,False
+MUSTANG MACH-E,Ford,False
+NIRO,Kia,False
+NIVUS,VW,False
+OMODA 5,Omoda Jaecoo,True
+OMODA E5,Omoda Jaecoo,True
+ONIX,Chevrolet,False
+ONIX PLUS,Chevrolet,False
+ORA 03,GWM,True
+ORA 5,GWM,True
+OUTLANDER,Mitsubishi,False
+PAJERO,Mitsubishi,False
+POLO,VW,False
+PRELUDE,Honda,False
+PULSE,Fiat,False
+Q3,Audi,False
+Q5,Audi,False
+RANGE ROVER,Land Rover,False
+RAV4,Toyota,False
+RENEGADE,Jeep,False
+S5,Não identificada,False
+SEAL,BYD,True
+SENTRA,Nissan,False
+SONG PLUS,BYD,True
+SONG PRO,BYD,True
+SONIC,Chevrolet,False
+SPARK,Chevrolet,False
+SPIN,Chevrolet,False
+SULTAN,Não identificada,False
+T CROSS,VW,False
+T2,Não identificada,False
+TANK 300,GWM,True
+TAOS,VW,False
+TAYCAN,Porsche,False
+TERA,VW,False
+TERRITORY,Ford,False
+TIGER,Não identificada,False
+TIGGO 5X,Caoa Chery,True
+TIGGO 7,Caoa Chery,True
+TIGGO 8,Caoa Chery,True
+TIGGO 9,Caoa Chery,True
+TIGUAN,VW,False
+TRACKER,Chevrolet,False
+TRAILBLAZER,Chevrolet,False
+TUCSON,Hyundai,False
+UNI-T,Changan,True
+UNIT-T,Changan,True
+VERSA,Nissan,False
+VIRTUS,VW,False
+WR-V,Honda,False
+X,Zeekr,True
+X1,BMW,False
+X3,BMW,False
+X5,BMW,False
+XC60,Volvo,False
+XC90,Volvo,False
+YARIS CROSS,Toyota,False
+YARIS HB,Toyota,False
+YARIS SEDAN,Toyota,False
+YUAN PLUS,BYD,True
+YUAN PRO,BYD,True
+Z9 GT,Denza,True

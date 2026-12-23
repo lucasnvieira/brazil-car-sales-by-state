@@ -10,8 +10,9 @@ clean-targets: ["target"]
 
 vars:
   bronze: "../data/bronze"   # override with an absolute path to build from another folder
-  first_month: "2025-01-01"
-  last_month: "2026-11-01"   # a new month = new bronze files + this date
+  reference: "../reference"
+  # The first month is `desde`, in locais.csv, and the last one is the last month collected.
+  # last_month: "2026-10-01" rebuilds the base as it was in an earlier month.
 
 models:
   fenabrave:
