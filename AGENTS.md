@@ -27,7 +27,8 @@ Passenger cars registered in Brazil, by month, from Fenabrave. `README.md` expla
 4. **A region is a sum of state lists**, so `minimo` is a floor unless `exato` is true, and the leader is certain only when `lider_certo` is true.
 5. **Shares and changes are not averaged.** Recalculate them from the sums (`meta.aggregation: ratio_recalculate`).
 6. **Registrations include direct and fleet sales.** Belo Horizonte and Curitiba are far above their population, probably because rental companies register their fleets there: a hypothesis, since Fenabrave does not publish those sales by state.
-7. Say the month, the place and the limit along with the number.
+7. **A lead can be a tie, or a single car.** `lider_empatado` says when two models share the first place, and the one Fenabrave lists first counts. In a small city a few cars decide the ranking: give the number along with the name.
+8. Say the month, the place and the limit along with the number.
 
 ## Changing the project
 

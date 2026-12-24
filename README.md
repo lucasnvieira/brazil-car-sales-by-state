@@ -21,7 +21,7 @@ site da Fenabrave ──> coletor ──> dbt + DuckDB ──> relatório e dash
 
 1. **Coleta.** [`reference/locais.csv`](reference/locais.csv) diz quais lugares acompanhar e desde quando. O coletor compara essa tabela com o que já tem, pergunta ao site só o que falta e guarda cada resposta como ela veio, em SQLite. Pode ser interrompido: a próxima execução continua de onde parou.
 2. **Base.** Os arquivos da camada bronze são refeitos a partir das respostas guardadas, sem voltar ao site. O dbt monta 8 tabelas na camada gold, com 48 testes. Fora do top 20 é "sem dado", nunca zero. A [documentação da base](https://lucasnvieira.github.io/brazil-car-sales-by-state/base/) mostra cada coluna, os testes e a linhagem.
-   Os indicadores do dashboard (soma do top 20, variação em um ano, fatia do líder e das marcas chinesas, maior alta) são calculados só ali; o nome e a explicação que o leitor vê também saem dessa definição.
+   Os indicadores do dashboard (soma do top 20, variação em um ano, fatia do líder e das marcas chinesas) são calculados só ali; o nome e a explicação que o leitor vê também saem dessa definição.
 3. **Site.** Dois scripts leem a camada gold e gravam os arquivos do relatório e do dashboard, que são HTML, CSS e JavaScript puros, sem servidor e sem biblioteca de gráficos.
 
 ```bash
@@ -59,7 +59,7 @@ dbt/                 base em dbt e DuckDB, com testes
 analysis/            scripts que levam a camada gold para o site
 app/                 relatório publicado no GitHub Pages
   en/                versão em inglês
-  explorar/          dashboard que abre dentro do relatório
+  explorar/          dashboard que abre dentro do relatório; as listas das cidades ficam em um arquivo por estado
   base/              documentação das tabelas, gerada pelo dbt, e indicadores.csv
   corrida.js         animação "Quem domina o Brasil?" (só no computador; no celular vira tabela)
 AGENTS.md            como um agente de IA consulta a base sem errar a conta

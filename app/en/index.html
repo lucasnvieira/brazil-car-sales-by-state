@@ -138,11 +138,11 @@
         <div class="abas">
           <div class="card"><p class="mono">Brazil</p><p>Map with the brand that leads each state, the 3 best sellers of the country or of the chosen state, and how many states each model leads.</p></div>
           <div class="card"><p class="mono">Regions</p><p>Share of each region month by month, cars per 100 thousand people and the 3 best sellers of each one.</p></div>
-          <div class="card"><p class="mono">States</p><p>Sum of the top 20, best seller, Chinese brands and biggest climb. Below, the top 20, the top 3 over time and the history.</p></div>
+          <div class="card"><p class="mono">States</p><p>Sum of the top 20, best seller and Chinese brands. Below, the top 20 and, month by month, the top 3, the indicators and the history.</p></div>
           <div class="card"><p class="mono">Capitals</p><p>Share of each capital in the cars and the people of its state, with the indicators and the top 20 of the chosen capital.</p></div>
-          <div class="card"><p class="mono">Cities</p><p>Indicators and top 20 of each of the 100 largest cities, and how many of them each model leads.</p></div>
+          <div class="card"><p class="mono">Cities</p><p>Map of the 100 largest cities with the brand that leads each one, search by name and the top 20 of the chosen city.</p></div>
         </div>
-        <p>Each indicator is calculated only once, in the base, with a name, a formula and a test. The cards of the dashboard, the documentation and a <a href="../base/indicadores.csv" download>CSV file</a> read the same number. The "Copy for an AI agent" button takes the numbers of the tab with their definitions and limits, so that the agent's analysis starts from the same calculation.</p>
+        <p>Each indicator is calculated only once, in the base, with a name, a formula and a test. The cards of the dashboard, the documentation and a <a href="../base/indicadores.csv" download>CSV file</a> read the same number.</p>
         <h3>On Tableau Public</h3>
         <p>There are five tabs in Portuguese, five in English and a Context tab (English only). The EN | PT-BR buttons switch language. All of them follow the same year and month controls.</p>
         <div class="abas">
@@ -214,7 +214,7 @@
               <tr><td>Logos are never recolored</td><td>A logo works as a label and has to be recognized. When the background has the same color, it only gets a thin white edge.</td></tr>
               <tr><td>A real geographic map, with discs and leader lines for small states</td><td>Readers find their own state by its shape. A grid of equal squares was tested and lost the shape of Brazil.</td></tr>
               <tr><td>Side-view car thumbnails, all in metallic gray</td><td>The car's color carries no data. A single color avoids suggesting differences.</td></tr>
-              <tr><td>Cities in a list by state, not on a map</td><td>The 29 cities of São Paulo would lie on top of each other. In the list, every name is always in sight.</td></tr>
+              <tr><td>Cities: a list by state in Tableau; a map with search in this report</td><td>On a map of the country, the 29 cities of São Paulo lie on top of each other. In Tableau, the list keeps every name in sight. Here, the state filter zooms the map, and the search finds any city by name.</td></tr>
               <tr><td>Minimum numbers with a + sign in the regions</td><td>The sum of the states is not exact for every model. Hiding that would suggest a precision the data does not have.</td></tr>
               <tr><td>Tooltips only show what is not written</td><td>The logo shows the brand name; the thumbnail, the model name. Repeating model and units added clutter.</td></tr>
               <tr><td>Changes shown with ▲▼ and dark text, no red and green</td><td>Red and green clash with the Fiat and Toyota colors.</td></tr>

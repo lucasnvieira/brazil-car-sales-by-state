@@ -1,4 +1,4 @@
-"""Coerência do dashboard: dados.json e cidades.json, entre si, com o data.js do relatório e com as imagens que ele pede."""
+"""Coerência do dashboard: os arquivos de números entre si, com o data.js do relatório e com as imagens que ele pede."""
 import csv
 import gzip
 import json
@@ -11,7 +11,9 @@ RAIZ = Path(__file__).resolve().parent.parent
 APP = RAIZ / "app"
 PASTA = APP / "explorar"
 P = json.loads((PASTA / "dados.json").read_text(encoding="utf-8"))
-CIDADES = json.loads((PASTA / "cidades.json").read_text(encoding="utf-8"))
+PONTOS = json.loads((PASTA / "cidades.json").read_text(encoding="utf-8"))   # todas as cidades: ponto no mapa e líder de cada mês
+CAPITAIS = json.loads((PASTA / "capitais.json").read_text(encoding="utf-8"))
+CIDADES = [c for f in sorted((PASTA / "cidades").glob("*.json")) for c in json.loads(f.read_text(encoding="utf-8"))]
 _js = (APP / "data.js").read_text(encoding="utf-8")
 D = json.JSONDecoder().raw_decode(_js[_js.index("{"):])[0]
 MESES = range(len(P["meses"]))
@@ -57,7 +59,26 @@ def test_cidade_nunca_passa_do_estado():
 
 def test_cidades_sem_repeticao_e_com_as_27_capitais():
     assert len({c["id"] for c in CIDADES}) == len(CIDADES) >= 100
-    assert sorted(c["uf"] for c in CIDADES if c["capital"]) == sorted(ESTADOS)
+    assert sorted(c["uf"] for c in PONTOS if c.get("capital")) == sorted(ESTADOS)
+
+
+def test_os_arquivos_das_cidades_dizem_a_mesma_coisa():
+    por_id = {c["id"]: c for c in CIDADES}
+    assert {f.stem for f in (PASTA / "cidades").glob("*.json")} == set(ESTADOS)
+    assert sorted(p["id"] for p in PONTOS) == sorted(por_id)
+    for p in PONTOS:
+        listas = por_id[p["id"]]["listas"]
+        assert p["lider"] == [l[0] if l else None for l in listas], p["id"]
+        assert p.get("empates", []) == [k for k in MESES if len(listas[k] or []) > 2 and listas[k][1] == listas[k][3]], p["id"]
+    for c in CAPITAIS:
+        assert {k: v for k, v in c.items() if k not in ("pop", "anos")} == por_id[c["id"]]
+
+
+def test_cada_cidade_cai_dentro_do_seu_estado_no_mapa():
+    for c in PONTOS:
+        coordenadas = [tuple(map(float, xy.split(","))) for xy in re.findall(r"-?[\d.]+,-?[\d.]+", ESTADOS[c["uf"]]["d"])]
+        xs, ys = zip(*coordenadas)
+        assert min(xs) - 1 <= c["x"] <= max(xs) + 1 and min(ys) - 1 <= c["y"] <= max(ys) + 1, c["id"]
 
 
 # ---------- indicadores ----------
@@ -80,11 +101,6 @@ def test_indicadores_refeitos_a_partir_das_listas(lugar):
         else:
             assert P["meses"][k][5:] == P["meses"][k - 12][5:]
             assert ind["ano"][k] == pytest.approx((somas[k] / somas[k - 12] - 1) * 100, abs=0.051), onde
-        if "alta" in ind:
-            antes = list(lista(lugar, k - 1)) if k else []
-            subidas = {m: antes.index(m) - p for p, m in enumerate(l) if m in antes and antes.index(m) > p}
-            esperado = max(subidas, key=subidas.get) if subidas else None   # no empate, o primeiro da lista
-            assert ind["alta"][k] == ([esperado, subidas[esperado]] if subidas else None), onde
         total = lugar.get("totais", {}).get(str(k))
         assert total is None or somas[k] <= total, onde
 
@@ -94,7 +110,6 @@ def test_indicadores_iguais_aos_do_tableau_publicado():
     k = P["meses"].index("2026-11")
     sp, bh = ESTADOS["SP"]["ind"], next(c for c in CIDADES if c["id"] == "MG-Belo Horizonte")["ind"]
     assert (sp["soma"][k], sp["ano"][k], sp["lider"][k], sp["chinesas"][k]) == pytest.approx((28989, 9.3, 10.3, 25.3), rel=0.002, abs=0.1)
-    assert (P["modelos"][sp["alta"][k][0]][0], sp["alta"][k][1]) == ("ATTO 2", 12)
     assert bh["soma"][k] == pytest.approx(41809, rel=0.002)
 
 
@@ -152,10 +167,10 @@ def test_lider_incerto_sempre_diz_quem_pode_estar_na_frente():
 
 def test_capitais_iguais_as_do_relatorio():
     ultimo = str(max(int(m[:4]) for m in P["meses"]))
-    fatias = {c["uf"]: (c["anos"][ultimo][1], c["pop"]) for c in CIDADES if c.get("anos")}
+    fatias = {c["uf"]: (c["anos"][ultimo][1], c["pop"]) for c in CAPITAIS}
     assert fatias == {c["uf"]: (c["reg"], c["pop"]) for c in D["capitals"]}
-    for c in CIDADES:
-        for ano, (ate, fatia) in c.get("anos", {}).items():
+    for c in CAPITAIS:
+        for ano, (ate, fatia) in c["anos"].items():
             # o título da aba diz que, em toda capital, a fatia dos carros supera a da população
             assert ate in P["meses"] and ate.startswith(ano) and c["pop"] < fatia < 100, c["id"]
 
@@ -177,7 +192,7 @@ def test_logo_de_toda_marca_que_lidera():
     js = (PASTA / "painel.js").read_text(encoding="utf-8")
     com_logo = set(json.loads(re.search(r"COM_LOGO = new Set\((\[.*?\])\)", js).group(1)))
     marcas = lambda lugares: [P["modelos"][l[0]][1] for e in lugares for l in e["listas"] if l]
-    lideres = set(marcas([P["brasil"], *P["estados"], *P["regioes"], *(c for c in CIDADES if c["capital"])]))
+    lideres = set(marcas([P["brasil"], *P["estados"], *P["regioes"], *CAPITAIS]))
     assert lideres <= com_logo, lideres - com_logo
     # Em cidade menor, uma marca rara pode liderar por um mês e aparece como um círculo cinza. Muitas assim pedem uma logo nova.
     nas_cidades = marcas(CIDADES)
@@ -202,15 +217,15 @@ def test_numeros_do_texto_sobre_a_base():
     incertos = sum(len(r["rivais"]) for r in P["regioes"])
     por_extenso = [t.split()[incertos - 1] if 1 <= incertos <= 12 else str(incertos) for t in (
         "um dois três quatro cinco seis sete oito nove dez onze doze", "one two three four five six seven eight nine ten eleven twelve")]
-    capitais = [c["anos"] for c in CIDADES if c.get("anos")]
+    capitais = [c["anos"] for c in CAPITAIS]
     em_sp = sum(c["uf"] == "SP" for c in CIDADES)
     assert locais == len(LUGARES)
     for texto, frases in (
             (pt, [f"{locais} lugares × {meses} meses", f"{posicoes:,} posições em {meses} meses".replace(",", "."), f"5 regiões × {meses} meses",
-                  f"Nos {meses} meses, o líder da região é certo em {casos - incertos} de {casos} casos. Nos outros {por_extenso[0]},", f"As {em_sp} cidades de São Paulo", f"{len(capitais)} capitais × {len(capitais[0])} anos",
+                  f"Nos {meses} meses, o líder da região é certo em {casos - incertos} de {casos} casos. Nos outros {por_extenso[0]},", f"as {em_sp} cidades de São Paulo", f"{len(capitais)} capitais × {len(capitais[0])} anos",
                   f"<span>{len(list((RAIZ / 'dbt/models/gold').glob('*.sql')))} tabelas</span>"]),
             (en, [f"{locais} places × {meses} months", f"{posicoes:,} positions in {meses} months", f"5 regions × {meses} months",
-                  f"Over the {meses} months, the leader of the region is certain in {casos - incertos} of {casos} cases. In the other {por_extenso[1]},", f"The {em_sp} cities of São Paulo", f"{len(capitais)} capitals × {len(capitais[0])} years",
+                  f"Over the {meses} months, the leader of the region is certain in {casos - incertos} of {casos} cases. In the other {por_extenso[1]},", f"the {em_sp} cities of São Paulo", f"{len(capitais)} capitals × {len(capitais[0])} years",
                   f"<span>{len(list((RAIZ / 'dbt/models/gold').glob('*.sql')))} tables</span>"])):
         for frase in frases:
             assert frase in texto, frase
@@ -225,8 +240,9 @@ def test_documentacao_da_base_tem_todas_as_tabelas_e_nenhum_caminho_local():
 
 # ---------- peso ----------
 
-@pytest.mark.parametrize("arquivos,limite_kb", [(("painel.js", "painel.css", "dados.json"), 150), (("cidades.json",), 150)])
+@pytest.mark.parametrize("arquivos,limite_kb", [
+    (("painel.js", "painel.css", "dados.json"), 150), (("capitais.json",), 50), (("cidades.json", "cidades/SP.json"), 50)])
 def test_o_dashboard_continua_leve(arquivos, limite_kb):
-    # Comprimido, como o GitHub Pages entrega. O primeiro grupo é o que chega ao abrir; as cidades vêm depois.
+    # Comprimido, como o GitHub Pages entrega. O primeiro grupo é o que chega ao abrir; os outros, só quando a aba pede.
     kb = sum(len(gzip.compress((PASTA / a).read_bytes(), 6)) for a in arquivos) / 1024
     assert kb <= limite_kb, f"{kb:.0f} KB"

@@ -40,6 +40,7 @@ REGIONAL = "/pdf/informativo/automatico/dadosregionais_novo.asp"
 BULLETINS = "/portalv2/api/Emplacamentos"  # file name of each month's bulletin, by year; the names follow no rule
 BULLETIN = "/portal/files/"
 IBGE = "https://servicodados.ibge.gov.br/api/v3/agregados/4714/periodos/2022/variaveis/93?localidades=N6[all]"
+CENTERS = "https://servicodados.ibge.gov.br/api/v3/malhas/paises/BR/metadados?intrarregiao=municipio"  # a point inside each municipality
 HEADERS = {"User-Agent": "Mozilla/5.0 (open data; monthly collection)"}
 BRASILIA = timezone(timedelta(hours=-3))
 CARS = "1"  # segment "Auto"; the page does not say which segment it shows, so this is never a parameter
@@ -554,21 +555,24 @@ def add_brands(reference, models, seen):
     return sorted(models - known.keys() - new.keys())
 
 
-def add_cities(reference, census, since, uf=None, min_population=0, top=None):
-    """Declares in locais.csv the cities of the census that fit the filters. The ones already there do not change."""
+def add_cities(reference, census, centers, since, uf=None, min_population=0, top=None):
+    """Declares in locais.csv the cities of the census that fit the filters. The ones already there only get their point on the map."""
     places = read_csv(reference / "locais.csv")
     regions = {r["uf"]: r["regiao"] for r in places if r["nivel"] == "estado"}
-    have = {(r["uf"], plain(r["nome"])) for r in places if r["nivel"] == "cidade"}
+    have = {(r["uf"], plain(r["nome"])): r for r in places if r["nivel"] == "cidade"}
+    points = {c["id"]: c["centroide"] for c in centers}
     cities = []
     for s in census[0]["resultados"][0]["series"]:
-        name, state = re.fullmatch(r"(.+) \((\w\w)\)", s["localidade"]["nome"]).groups()
-        cities.append((int(s["serie"]["2022"]), state, name))
+        name, state = re.fullmatch(r"(.+?)(?: - | \()(\w\w)\)?", s["localidade"]["nome"]).groups()  # "Santos - SP", once "Santos (SP)"
+        point = points[s["localidade"]["id"]]
+        cities.append((int(s["serie"]["2022"]), state, name, point))
+        if (state, plain(name)) in have:
+            have[state, plain(name)].update(point)
     cities.sort(key=lambda c: (-c[0], c[1], c[2]))
     fit = [c for c in cities if (not uf or c[1] == uf) and c[0] >= min_population][:top]
     added = [{"local": f"{state}-{name}", "nivel": "cidade", "nome": name, "capital": "False", "uf": state,
-              "regiao": regions[state], "populacao_2022": n, "desde": since} for n, state, name in fit if (state, plain(name)) not in have]
-    if added:
-        write_csv(reference / "locais.csv", list(places[0]), places + added)
+              "regiao": regions[state], "populacao_2022": n, "desde": since, **point} for n, state, name, point in fit if (state, plain(name)) not in have]
+    write_csv(reference / "locais.csv", list(places[0]), places + added)
     print(f"{len(fit)} cities fit, {len(added)} added")
     return added
 
@@ -607,9 +611,12 @@ def main(argv=None):
         if a.command == "add-cities":
             if not (a.uf or a.min_population or a.top):
                 raise Stop("choose at least one of --uf, --min-population and --top "
-                           "(all the cities of Brazil take about 1.5 hours per month collected)")
-            with urllib.request.urlopen(urllib.request.Request(IBGE, headers=HEADERS), timeout=120) as r:
-                add_cities(a.reference, json.load(r), a.since, a.uf, a.min_population, a.top)
+                           "(all the cities of Brazil take about 2.5 hours per month collected)")
+            answers = []
+            for address in (IBGE, CENTERS):
+                with urllib.request.urlopen(urllib.request.Request(address, headers=HEADERS), timeout=120) as r:
+                    answers.append(json.load(r))
+            add_cities(a.reference, *answers, a.since, a.uf, a.min_population, a.top)
             return 0
         if a.command == "since":
             set_since(a.reference, a.month, a.scope, a.places)

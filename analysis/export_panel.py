@@ -1,6 +1,12 @@
-"""Writes the numbers behind the dashboard, from the gold tables: app/explorar/dados.json (country, states and regions) and
-app/explorar/cidades.json (the capitals and the largest cities), which the page only asks for after it is open. The
-indicators also go to app/base/indicadores.csv, one row per month and place, for whoever wants to analyse them elsewhere.
+"""Writes the numbers behind the dashboard, from the gold tables, in files that follow what each click needs:
+
+    app/explorar/dados.json       country, states and regions: the first screen
+    app/explorar/capitais.json    the capitals, with every list
+    app/explorar/cidades.json     every city, with its point on the map and who led it each month, and nothing else
+    app/explorar/cidades/UF.json  the lists of the cities of one state, asked for when the reader opens one of them
+
+So more cities make the last two grow, but never what a reader waits for. The indicators also go to
+app/base/indicadores.csv, one row per month and place, for whoever wants to analyse them elsewhere.
 
 "Sem dado" is every model missing from a list, and its ceiling is the 20th value. The indicators are not calculated here
 nor on the page: they come from fct_local_mes, with the name and the explanation written in gold.yml.
@@ -8,6 +14,7 @@ nor on the page: they come from fct_local_mes, with the name and the explanation
 Usage: python analysis/export_panel.py [path/to/fenabrave.duckdb]
 """
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -57,14 +64,18 @@ gold = yaml.safe_load((ROOT / "dbt" / "models" / "gold" / "gold.yml").read_text(
 columns = next(m for m in gold["models"] if m["name"] == "fct_local_mes")["columns"]
 cards = {c["name"]: c["config"]["meta"]["card"] for c in columns if "card" in c.get("config", {}).get("meta", {})}
 indicators = {}   # {place: {indicator: [value of each month]}}, shares in %
-for place, month, total, change, leader, chinese, climber, climb in query("""
-        SELECT local_id, strftime(mes, '%Y-%m'), soma_lista, variacao_ano, fatia_lider, fatia_chinesas, modelo_maior_alta, maior_alta
+leads = {}        # {city: [model that led each month]}
+ties = {}         # {city: [months with two models in first place]}
+for place, month, total, change, leader, chinese, first, tie in query("""
+        SELECT local_id, strftime(mes, '%Y-%m'), soma_lista, variacao_ano, fatia_lider, fatia_chinesas, lider, lider_empatado
         FROM fct_local_mes ORDER BY local_id, mes"""):
-    i = indicators.setdefault(place, {k: [None] * len(months) for k in ("soma", "ano", "lider", "chinesas", "alta")})
+    i = indicators.setdefault(place, {k: [None] * len(months) for k in ("soma", "ano", "lider", "chinesas")})
     pct = lambda v: None if v is None else round(float(v) * 100, 1)
-    for k, v in (("soma", total), ("ano", pct(change)), ("lider", pct(leader)), ("chinesas", pct(chinese)),
-                 ("alta", [index[climber], climb] if climber else None)):
+    for k, v in (("soma", total), ("ano", pct(change)), ("lider", pct(leader)), ("chinesas", pct(chinese))):
         i[k][at[month]] = v
+    leads.setdefault(place, [None] * len(months))[at[month]] = index.get(first)
+    if tie:
+        ties.setdefault(place, []).append(at[month])
 
 # ---------------------------------------------------------------- shapes
 text = (ROOT / "app" / "data.js").read_text(encoding="utf-8")
@@ -89,10 +100,16 @@ panel_regions = [{"uf": r, "nome": r, **monthly[r], "listas": regions[r]} for r 
 weight = {}
 for place, year, until, share, people in query("SELECT local_id, ano, strftime(ate_mes, '%Y-%m'), fatia_autos, fatia_populacao FROM fct_capital_ano ORDER BY ano"):
     weight.setdefault(place, {"pop": round(float(people) * 100, 1), "anos": {}})["anos"][year] = [until, round(float(share) * 100, 1)]
-cities = [{"id": place, "uf": uf, "nome": name, "capital": int(capital), **weight.get(place, {}), "listas": places[place],
-           "ind": {k: v for k, v in indicators[place].items() if k != "alta"}}   # a list of a few cars moves too much for it
-          for place, uf, name, capital in query(
-              "SELECT local_id, uf, nome, capital FROM dim_local WHERE nivel = 'cidade' ORDER BY uf, populacao_2022 DESC")]
+cities = [{"id": place, "uf": uf, "nome": name, "listas": places[place], "ind": indicators[place]}
+          for place, uf, name in query("SELECT local_id, uf, nome FROM dim_local WHERE nivel = 'cidade' ORDER BY populacao_2022 DESC")]
+scale, x0, y0 = shapes["scale"]
+points = []
+for place, uf, name, capital, people, lon, lat in query("""
+        SELECT local_id, uf, nome, capital, populacao_2022, longitude, latitude FROM dim_local WHERE nivel = 'cidade' ORDER BY populacao_2022 DESC"""):
+    y = -math.degrees(math.log(math.tan(math.pi / 4 + math.radians(lat) / 2)))   # Mercator, the same as in build_data.py
+    points.append({"id": place, "uf": uf, "nome": name, **({"capital": 1} if capital else {}), "hab": round(people / 1000),
+                   "x": round((lon - x0) * scale, 1), "y": round((y - y0) * scale, 1), "lider": leads[place],
+                   **({"empates": ties[place]} if place in ties else {})})
 
 official = {}
 for place, month, n in query("SELECT local_id, strftime(mes, '%Y-%m'), total_oficial FROM fct_local_mes WHERE total_oficial IS NOT NULL"):
@@ -106,8 +123,11 @@ out = {
         "meses": months, "modelos": [[m, b, int(c), int(re.sub(r"[^A-Z0-9]", "_", m) in photos)] for m, b, c in models],
         "w": shapes["w"], "h": shapes["h"], "indicadores": cards, "estados": states, "regioes": panel_regions,
         "brasil": {"uf": "BR", "nome": "Brasil", "listas": places["BR"], "ind": indicators["BR"], "totais": official["BR"]}},
-    "cidades.json": cities,
+    "capitais.json": [{**c, **weight[c["id"]]} for c in cities if c["id"] in weight],
+    "cidades.json": points,
+    **{f"cidades/{uf}.json": [c for c in cities if c["uf"] == uf] for uf in sorted(info)},
 }
+(PANEL / "cidades").mkdir(exist_ok=True)
 for name, content in out.items():
     (PANEL / name).write_text(json.dumps(content, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     print(name, (PANEL / name).stat().st_size, "bytes")
@@ -115,7 +135,7 @@ for name, content in out.items():
 con.execute(f"""COPY (
     SELECT strftime(f.mes, '%Y-%m') AS mes, l.nivel, f.local_id, l.nome AS lugar, l.uf, l.capital, f.situacao_lista, f.lider, f.montadora_lider,
            f.emplacamentos_lider, f.soma_lista, f.total_oficial, round(f.variacao_ano, 4) AS variacao_ano, round(f.fatia_lider, 4) AS fatia_lider,
-           round(f.fatia_chinesas, 4) AS fatia_chinesas, f.modelo_maior_alta, f.maior_alta
+           round(f.fatia_chinesas, 4) AS fatia_chinesas, f.lider_empatado
     FROM fct_local_mes f JOIN dim_local l USING (local_id)
     ORDER BY l.nivel DESC, f.local_id, f.mes) TO '{(ROOT / "app" / "base" / "indicadores.csv").as_posix()}' (HEADER)""")
 print("indicadores.csv", (ROOT / "app" / "base" / "indicadores.csv").stat().st_size, "bytes")

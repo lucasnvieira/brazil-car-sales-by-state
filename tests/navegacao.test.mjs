@@ -69,7 +69,7 @@ for (const [endereco, titulos] of [
         const visto = await pagina.evaluate(async () => {
           const caixa = () => document.querySelector(".aba:not([hidden])");
           // Row by row and sorted, because the top 20 moves its rows on screen first and in the document a moment later.
-          const conteudo = () => [...caixa().querySelectorAll("button, h3, h4, p, strong, .linha")].map((e) => e.textContent).sort().join("|");
+          const conteudo = () => [...caixa().querySelectorAll("button, h3, h4, p, strong, .texto")].map((e) => e.textContent).sort().join("|");
           const titulo = document.querySelector(".aba:not([hidden]) .com-bandeira")?.textContent.trim(), antes = conteudo();
           for (let k = 0; k < 6; k++) await window.clica("#x-antes");
           const mudou = conteudo() !== antes;
@@ -87,7 +87,7 @@ for (const [endereco, titulos] of [
         assert.ok(visto.igual, `${aba}: the last month does not look the same again`);
         assert.ok(visto.vaza <= 0, `${aba}: ${visto.vaza} px wider than the screen`);
         assert.deepEqual(visto.cortado, [], aba);
-        assert.equal(visto.cartoes, { estados: 4, capitais: 3, cidades: 3 }[aba] || 0, aba);
+        assert.equal(visto.cartoes, ["estados", "capitais", "cidades"].includes(aba) ? 3 : 0, aba);
         assert.equal(visto.series, aba === "estados" ? 1 : 0, `${aba}: the series over time belong to the states only`);
         for (const { lado, sobra } of visto.pares) {
           assert.equal(lado, largura > 900, aba);
@@ -113,14 +113,16 @@ for (const [endereco, titulos] of [
         const realce = document.querySelector(".estados .lista").classList.contains("so-chinesas") && apagados > 0;
         await window.clica(".aba:not([hidden]) .cartao.lider");
         const marcado = texto(".lista .marcado b") === texto(".cartao.lider strong");
-        for (const forma of ["historico", "evolucao"]) await window.clica(`[data-forma=${forma}]`);
+        const vista = () => document.querySelector(".estados .vista").textContent, inicial = vista();
+        const vistas = [];
+        for (const forma of ["indicadores", "historico", "evolucao"]) { await window.clica(`[data-forma=${forma}]`); vistas.push(vista()); }
         await aba("regioes");
         await window.clica(".nomes button");
-        return { modelo, mapa, nomes, realce, marcado, regioes: document.querySelectorAll(".grupo.apagado").length };
+        return { modelo, mapa, nomes, realce, marcado, vistas: new Set(vistas).size === 3 && vistas[2] === inicial, regioes: document.querySelectorAll(".grupo.apagado").length };
       });
       assert.ok(caminho.mapa.includes(caminho.modelo), caminho.mapa);
       assert.deepEqual(caminho.nomes, ["Paraná", "Paraná", "Curitiba", "Curitiba"]);
-      assert.ok(caminho.realce && caminho.marcado);
+      assert.ok(caminho.realce && caminho.marcado && caminho.vistas);
       assert.equal(caminho.regioes, 4);
       const tempos = (await pagina.evaluate(() => window.tempos)).sort((a, b) => a - b);
       const meio = tempos[tempos.length >> 1];
@@ -131,22 +133,76 @@ for (const [endereco, titulos] of [
   }
 }
 
-test("the copy for an AI agent carries the numbers, the definitions and the limits", async () => {
-  const contexto = await navegador.newContext({ permissions: ["clipboard-read", "clipboard-write"] });
-  const pagina = await contexto.newPage();
+test("cities: search, map and state filter lead to the same place, with one file per state", async () => {
+  const { pagina, problemas } = await abre("explorar/", 1440), pedidos = [];
+  pagina.on("request", (r) => pedidos.push(r.url().split("/").slice(-2).join("/")));
+  const titulo = () => pagina.textContent(".cidades .com-bandeira"), pontos = () => pagina.$$eval(".pontos g circle", (l) => l.filter((c) => c.style.display !== "none").length);
+  await pagina.click(".niveis [data-aba=cidades]");
+  await pagina.waitForSelector(".cidades .lista button");
+  const todas = await pontos();
+  // Typed without accents, chosen with the keyboard.
+  await pagina.click(".busca input");
+  await pagina.keyboard.type("sao jose do rio");
+  assert.equal(await pagina.$$eval(".busca [role=option]", (l) => l.map((e) => e.textContent).join()), "São José do Rio Preto (SP)");
+  await pagina.keyboard.press("Enter");
+  await pagina.waitForFunction(() => document.querySelector(".cidades .com-bandeira").textContent.startsWith("São José do Rio Preto (SP)"));
+  // A name that is not there says so, and leaving the field brings the city back.
+  await pagina.click(".busca input");
+  await pagina.keyboard.type("xyz");
+  assert.ok((await pagina.textContent(".busca .nenhuma")).includes(String(todas)));
+  await pagina.keyboard.press("Escape");
+  assert.equal(await pagina.inputValue(".busca input"), "São José do Rio Preto (SP)");
+  // The state filter leaves only its cities; a click near a dot opens it; the search for another state goes back to Brazil.
+  await pagina.selectOption(".cidades .lugar select", "MG");
+  const mineiras = await pontos();
+  assert.ok(mineiras > 1 && mineiras < todas);
+  const alvo = await pagina.$$eval(".pontos g circle", (l) => { const r = l.find((c) => c.style.display !== "none").getBoundingClientRect(); return [r.left + r.width / 2 + 4, r.top + r.height / 2]; });
+  await pagina.mouse.click(...alvo);
+  await pagina.waitForFunction(() => document.querySelector(".cidades .com-bandeira").textContent.startsWith("Belo Horizonte (MG)"));
+  await pagina.click(".busca input");
+  await pagina.keyboard.type("curitiba");
+  await pagina.keyboard.press("Enter");
+  await pagina.waitForFunction(() => document.querySelector(".cidades .com-bandeira").textContent.startsWith("Curitiba (PR)"));
+  assert.equal(await pontos(), todas);
+  assert.ok((await titulo()).startsWith("Curitiba"));
+  const arquivos = pedidos.filter((p) => p.endsWith(".json"));
+  assert.deepEqual(arquivos, [...new Set(arquivos)], "a file was asked for twice");
+  assert.ok(arquivos.filter((p) => p.startsWith("cidades/")).length <= 5, arquivos.join());
+  assert.deepEqual(problemas, []);
+  await pagina.close();
+});
+
+test("cities: the tab still answers with every municipality of the country (invented numbers)", async () => {
+  const pagina = await navegador.newPage({ viewport: { width: 1440, height: 900 } });
+  await pagina.route("**/cidades.json", async (rota) => {
+    const reais = await (await rota.fetch()).json(), meses = reais[0].lider.length, falsas = [];
+    for (let k = reais.length; k < 5570; k++) {
+      const vizinha = reais[k % reais.length];
+      falsas.push({ id: `${vizinha.uf}-Cidade ${k}`, uf: vizinha.uf, nome: `Cidade ${k}`, hab: 5 + k % 90, x: vizinha.x + (k * 7 % 80) - 40, y: vizinha.y + (k * 13 % 80) - 40, lider: Array.from({ length: meses }, (_, m) => (k * 31 + m * 17) % 60) });
+    }
+    await rota.fulfill({ json: [...reais, ...falsas] });
+  });
   await pagina.goto(raiz + "explorar/");
   await pagina.waitForSelector(".top3 button");
-  for (const aba of ABAS) {
-    await pagina.click(`.niveis [data-aba=${aba}]`);
-    await pagina.waitForSelector(`.aba.${aba}:not([hidden])`);
-    await pagina.click("#x-copiar");
-    const texto = await pagina.evaluate(() => navigator.clipboard.readText());
-    assert.ok(texto.startsWith("# ") && texto.includes("| --- |") && texto.includes("Sem dado não é zero") && texto.includes("indicadores.csv"), texto);
-    assert.ok(!/undefined|null|NaN/.test(texto), texto);
-    const cartoes = await pagina.$$eval(`.aba.${aba} .cartao`, (l) => l.map((c) => [c.querySelector(".titulo").textContent, c.querySelector("strong").textContent]));
-    for (const [nome, valor] of cartoes) assert.ok(texto.includes(`- ${nome}: ${valor}`), `${aba}: ${nome} ${valor}`);
-  }
-  await contexto.close();
+  await pagina.click(".niveis [data-aba=cidades]");
+  await pagina.waitForSelector(".cidades .lista button");
+  const { tempos, pontos, linhas } = await pagina.evaluate(async () => {
+    const quadro = () => new Promise((ok) => requestAnimationFrame(() => { const c = new MessageChannel(); c.port1.onmessage = ok; c.port2.postMessage(0); }));
+    const tempos = [];
+    for (let k = 0; k < 12; k++) {
+      await quadro();
+      const t = performance.now();
+      document.querySelector("#x-antes").click();
+      await quadro();
+      tempos.push(performance.now() - t);
+    }
+    return { tempos: tempos.sort((a, b) => a - b), pontos: document.querySelectorAll(".pontos g circle").length, linhas: document.querySelectorAll(".cidades .lideres button").length };
+  });
+  assert.equal(pontos, 5570);
+  assert.equal(linhas, 8);
+  assert.ok(tempos[6] < 250, `median month change took ${tempos[6].toFixed(0)} ms`);
+  console.log(`5,570 dots: median month change ${tempos[6].toFixed(0)} ms, slowest ${tempos[11].toFixed(0)} ms`);
+  await pagina.close();
 });
 
 test("the report itself fits a phone and a wide screen, in both languages", async () => {

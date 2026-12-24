@@ -144,7 +144,7 @@ def site():
 
 @pytest.fixture
 def data(tmp_path):
-    columns = ["local", "nivel", "nome", "capital", "uf", "regiao", "populacao_2022", "desde"]
+    columns = ["local", "nivel", "nome", "capital", "uf", "regiao", "populacao_2022", "desde", "longitude", "latitude"]
     rows = [("BR", "pais", "Brasil", False, "", "")] + [(k, "estado", n, False, k, "Sudeste") for k, n in UFS.items()]
     rows += [("MG-Belo Horizonte", "cidade", "Belo Horizonte", True, "MG", "Sudeste"), ("SP-Santos", "cidade", "Santos", False, "SP", "Sudeste")]
     fb.write_csv(tmp_path / "reference" / "locais.csv", columns, [{**dict(zip(columns, r)), "desde": LATEST} for r in rows])
@@ -394,11 +394,17 @@ def test_building_twice_gives_the_same_files(data, site):
     assert len(site.asked) == asked  # build never goes back to the site
 
 
-def test_cities_come_from_the_census(data):
-    series = [("Santos (SP)", 418608), ("Campinas (SP)", 1139047), ("Bauru (SP)", 379146), ("Betim (MG)", 411846)]
-    census = [{"resultados": [{"series": [{"localidade": {"nome": n}, "serie": {"2022": str(v)}} for n, v in series]}]}]
-    assert [c["local"] for c in fb.add_cities(data / "reference", census, "2026-01", uf="SP", min_population=400000)] == ["SP-Campinas"]
-    assert [c["local"] for c in fb.add_cities(data / "reference", census, "2026-01", top=3)] == ["MG-Betim"]
+@pytest.mark.parametrize("label", ["{} - {}", "{} ({})"])  # IBGE has written the state both ways
+def test_cities_come_from_the_census(data, label):
+    series = [(label.format(*city), n) for city, n in [(("Santos", "SP"), 418608), (("Campinas", "SP"), 1139047),
+                                                       (("Bauru", "SP"), 379146), (("Betim", "MG"), 411846)]]
+    census = [{"resultados": [{"series": [{"localidade": {"id": str(i), "nome": n}, "serie": {"2022": str(v)}} for i, (n, v) in enumerate(series)]}]}]
+    centers = [{"id": str(i), "centroide": {"longitude": -46.0 - i, "latitude": -23.0}, "area": {}} for i in range(len(series))]
+    assert [c["local"] for c in fb.add_cities(data / "reference", census, centers, "2026-01", uf="SP", min_population=400000)] == ["SP-Campinas"]
+    assert [c["local"] for c in fb.add_cities(data / "reference", census, centers, "2026-01", top=3)] == ["MG-Betim"]
+    # Santos was already there: only its point on the map is new.
+    assert {p["local"]: (p["longitude"], p["desde"]) for p in places_and_brands(data)[0] if p["nivel"] == "cidade"} == {
+        "MG-Belo Horizonte": ("", LATEST), "SP-Santos": ("-46.0", LATEST), "SP-Campinas": ("-47.0", "2026-01"), "MG-Betim": ("-49.0", "2026-01")}
     assert len(places_and_brands(data)[0]) == 7
 
 

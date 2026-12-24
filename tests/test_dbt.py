@@ -53,8 +53,8 @@ CODE_ERRORS = {
         GOLD + "fct_local_mes.sql", "c.mes - INTERVAL 1 YEAR", "c.mes - INTERVAL 1 MONTH", "assert_indicadores_batem_com_a_lista"),
     "Chinese share of the official total": (
         GOLD + "fct_local_mes.sql", "coalesce(n.soma, 0) / c.soma_lista", "coalesce(n.soma, 0) / t.total", "assert_indicadores_batem_com_a_lista"),
-    "smallest climb instead of the biggest": (
-        GOLD + "fct_local_mes.sql", "a.posicao - r.posicao DESC", "a.posicao - r.posicao", "assert_indicadores_batem_com_a_lista"),
+    "tie for the lead looked for in the third place": (
+        GOLD + "fct_local_mes.sql", "s.posicao = 2", "s.posicao = 3", "assert_indicadores_batem_com_a_lista"),
 }
 
 
@@ -159,7 +159,7 @@ def write_bronze(folder, months=MONTHS):
             lists = {uf: cars}
             if uf == "SP":
                 lists["SP-Santos"] = {x: n // 2 for x, n in cars.items()}
-                lists["SP-Pequena"] = {x: 2 for x in models[MONTHS.index(m):5]}
+                lists["SP-Pequena"] = {x: 2 for x in models[MONTHS.index(m) * 3 // 2:5]}  # tied for the lead; only two models in March
                 lists["SP-Vazia"] = {"M01": 1} if m == MONTHS[0] else {}  # one car in January, none after that
             for place, c in lists.items():
                 totals.append((m, place, sum(c.values())))
@@ -189,7 +189,7 @@ def write_bronze(folder, months=MONTHS):
     places += [("SP-Santos", "cidade", "SP", "Santos", "Sudeste", True, 400000), ("SP-Pequena", "cidade", "SP", "Pequena", "Sudeste", False, 9000),
                ("SP-Vazia", "cidade", "SP", "Vazia", "Sudeste", False, 900)]
     pd.DataFrame(places, columns=["local", "nivel", "uf", "nome", "regiao", "capital", "populacao_2022"]).assign(
-        desde=MONTHS[0][:7]).to_csv(folder / "locais.csv", index=False)
+        desde=MONTHS[0][:7], longitude=None, latitude=None).to_csv(folder / "locais.csv", index=False)
 
 
 def top20(month, place, cars):

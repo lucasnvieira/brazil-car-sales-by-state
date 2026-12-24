@@ -121,7 +121,8 @@ for r in lead.itertuples():
         "x": lx, "y": ly, "r": round(math.sqrt(r.tam_logo) / km_per_unit, 1),
         "ext": r.externo == "Sim", "ax": ax, "ay": ay,
     })
-cover_map = {"month": f"{last.ano}-{last.mes:02d}", "w": MAP_W, "h": round((maxy - miny) * k), "states": map_states}
+cover_map = {"month": f"{last.ano}-{last.mes:02d}", "w": MAP_W, "h": round((maxy - miny) * k), "states": map_states,
+             "scale": [round(v, 6) for v in (k, minx, miny)]}  # for whoever puts more points on the same map
 
 # 5. "Two-lap race": models that led at least one state in the latest month, with the states they led,
 # their national registrations (national top 20; None if outside it) and the share of the country's

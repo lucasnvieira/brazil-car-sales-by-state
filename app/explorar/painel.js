@@ -1,6 +1,7 @@
 // The dashboard inside the report. Five tabs, the same as in the Tableau version: Brazil, regions, states, capitals and cities.
-// They share the month and the place: Minas Gerais in one tab is Belo Horizonte in the next. The numbers arrive once
-// (dados.json, and cidades.json right after); a click only redraws the tab in use, with no request to a server.
+// They share the month and the place: Minas Gerais in one tab is Belo Horizonte in the next. The numbers arrive in files
+// (see analysis/export_panel.py) and each one is asked for once; a click only redraws the tab in use. The cities come in one
+// file per state, so having more of them does not make the reader wait longer.
 // The indicators are not calculated here: they come from the gold tables, with the name and the explanation in gold.yml.
 // Texts follow the page language (<html lang>).
 {
@@ -20,7 +21,7 @@ const T = EN ? {
   barra: (m, n, de, varios) => `${m}\n${n} of ${de} ${varios} led by Chinese brands`,
   ajuda: {
     brasil: "Click a state or a model.", regioes: "Click a region to highlight it.",
-    estados: "Click a card or a model to highlight it.", capitais: "Click a capital to see its top 20.", cidades: "The 100 largest cities in the country (2022 census).",
+    estados: "Click a card or a model to highlight it.", capitais: "Click a capital to see its top 20.", cidades: "Search for a city or click a dot on the map.",
   },
   onde: "Place", escolher: (um) => `Choose a ${um}`, estado: "State", cidade: "City", capital: "Capital",
   voltar: "← Back to the leaders", ver20: (l) => `See the top 20: ${l} →`,
@@ -30,8 +31,11 @@ const T = EN ? {
   emQuantos: (n) => `In the top 20 of ${n} ${n === 1 ? "state" : "states"}. The number is the position. Striped: no data.`,
   ondeMais: "States with the most registrations", doBrasil: " (% of Brazil)",
   lideraEstados: "How many states each model leads", lideraEstadosNota: "Each dot is a state. Click a model to see it on the map.",
-  lideraCidades: "How many of the 100 cities each model leads", lideraCidadesNota: (m) => `In ${m}. Click a model to see where it leads.`,
-  umaCada: "One city each", ondeLidera: (c, n) => `Where the ${c} leads: ${n} ${n === 1 ? "city" : "cities"}`,
+  buscar: "Search for a city", nenhuma: (n) => `Only the ${n} largest cities are here.`, habitantes: (n) => `${n} thousand people`,
+  lideramCidades: (m) => `Best-selling car in each city, ${m}`, mapaCidades: (n, de) => `${n === de ? `The ${n}` : `${n} of the ${de}`} largest cities (2022 census). Size of the dot: population.`,
+  empates: (n) => ` In ${n} of them, two models tie for the lead, and the one Fenabrave lists first counts.`, empatada: "Tie for first place",
+  lideraCidades: "How many cities each model leads", outros: (m, c) => `${m === 1 ? "One more model" : `${m} more models`} in the lead: ${c} ${c === 1 ? "city" : "cities"}.`,
+  ondeLidera: (c, n, quais, resto) => `The ${c} leads ${n} ${n === 1 ? "city" : "cities"}: ${quais}${resto ? ` and ${resto} more` : ""}.`,
   unidades: (n) => `${n} cars`, dosVinte: (p) => `${p} of the top 20`,
   fatias: "Share of each region in the cars registered in Brazil",
   fatiasNota: (n, de) => `The Southeast had more than half in ${n === de ? `all ${de}` : `${n} of the ${de}`} months. The vertical line marks the chosen month; click the chart to change it.`,
@@ -42,10 +46,10 @@ const T = EN ? {
   carroNota: "Sum of the top 20 of each state in the region. With +, the real number is higher: some state left the model out of its list.", roxo: " In purple, Chinese brands.",
   incerto: (r, a, c, max) => `${r}: the ${a} comes first, but it is not certain, because the ${c} may have reached ${max}.`,
   vinte: "The 20 best sellers", vinteNota: "Bar: cars registered in the month. On the right, the change in position from the previous month.",
-  evolucao: "Top 3 over time", historico: "History", ver: "View",
-  explica: { evolucao: "Cars registered per month, all on the same scale. Striped: no data, outside the top 20.", historico: "Stronger color: more cars registered. Striped: no data, outside the top 20." },
-  semAno: "no earlier year", sobreAno: (v, m) => `${v} vs ${m}`, doTotal: (p) => `${p} of the official total`,
-  agora: (p) => `now in ${ordinal(p)} place`, semAlta: "no model moved up", semAnterior: "no earlier month", posicoes: (n) => `▲ ${n} ${n === 1 ? "place" : "places"} in the month`, destacar: "click to highlight",
+  evolucao: "Top 3 over time", historico: "History", indicadores: "Indicators", ver: "View",
+  explica: { evolucao: "Cars registered per month, all on the same scale. Striped: no data, outside the top 20.", historico: "Stronger color: more cars registered. Striped: no data, outside the top 20.", indicadores: "Month by month, with the value of the chosen month and of the same month a year before." },
+  corDoLider: "in the color of its brand", semAno: "no earlier year", sobreAno: (v, m) => `${v} vs ${m}`, doTotal: (p) => `${p} of the official total`,
+  destacar: "click to highlight",
   capitais: "In every capital, the share of cars is larger than the share of people",
   capitaisNota: (de, ate, ano) => `Weight of the capital in its state, ${de} to ${ate} ${ano}. The widest gaps come first. On the left, the brand in the lead in the chosen month.`,
   capitaisPosicao: (c) => `On the left, the position of the ${c} in the chosen month.`,
@@ -58,8 +62,6 @@ const T = EN ? {
   semDadoCurto: "no data", entrou: "new",
   carregando: "Loading the cities…", erro: "The cities did not load. Click the tab to try again.",
   como: "How each indicator is calculated", base: "Documentation of the tables", csv: "Indicators of every place and month (CSV)",
-  copiar: "Copy for an AI agent", copiado: "Copied", copiarDica: "Copies the numbers of this tab, with definitions and limits, to paste into Claude, ChatGPT or another agent.",
-  md: { titulo: "Best-selling cars in Brazil", indicadores: "Indicators", posicao: "Position", modelo: "Model", marca: "Brand", n: "Cars registered", antes: "Position in the previous month", lidera: "Places led", estado: "State", regiao: "Region", fatia: "Share of the cars of Brazil", mil: "Cars per 100 thousand people", capital: "Capital", carros: "Share of the cars of the state", gente: "Share of the people of the state", cuidados: "Before drawing conclusions", mais: "More data" },
   zero: "No data does not mean zero.", zeroTexto: " Fenabrave only publishes the 20 best-selling models. For a model outside the list, we only know that it did not pass the 20th place.",
   fonte: "Source: Fenabrave, passenger cars registered, including direct and fleet sales. Population (2022 census) and state boundaries: IBGE.",
   imagens: "Car thumbnails: generated with Gemini from Wikimedia Commons photos. State flags: Wikimedia Commons (public domain); flag of Brazil: flag-icons (MIT license).",
@@ -77,7 +79,7 @@ const T = EN ? {
   barra: (m, n, de, varios) => `${m}\n${n} de ${de} ${varios} ${varios === "estados" ? "liderados" : "lideradas"} por marcas chinesas`,
   ajuda: {
     brasil: "Clique em um estado ou em um modelo.", regioes: "Clique em uma região para destacá-la.",
-    estados: "Clique em um cartão ou em um modelo para destacar.", capitais: "Clique em uma capital para ver os 20 mais vendidos dela.", cidades: "As 100 maiores cidades do país (Censo 2022).",
+    estados: "Clique em um cartão ou em um modelo para destacar.", capitais: "Clique em uma capital para ver os 20 mais vendidos dela.", cidades: "Busque uma cidade ou clique em um ponto do mapa.",
   },
   onde: "Lugar", escolher: (um) => `Escolher ${um === "estado" ? "um" : "uma"} ${um}`, estado: "Estado", cidade: "Cidade", capital: "Capital",
   voltar: "← Voltar aos líderes", ver20: (l) => `Ver os 20 mais vendidos: ${l} →`,
@@ -87,8 +89,11 @@ const T = EN ? {
   emQuantos: (n) => `No top 20 de ${n} ${n === 1 ? "estado" : "estados"}. O número é a posição. Listrado: sem dado.`,
   ondeMais: "Estados com mais emplacamentos", doBrasil: " (% do Brasil)",
   lideraEstados: "Em quantos estados cada modelo lidera", lideraEstadosNota: "Cada ponto é um estado. Clique em um modelo para vê-lo no mapa.",
-  lideraCidades: "Em quantas das 100 cidades cada modelo lidera", lideraCidadesNota: (m) => `Em ${m}. Clique em um modelo para ver onde ele lidera.`,
-  umaCada: "Com uma cidade cada", ondeLidera: (c, n) => `Onde o ${c} lidera: ${n} ${n === 1 ? "cidade" : "cidades"}`,
+  buscar: "Buscar cidade", nenhuma: (n) => `Só as ${n} maiores cidades estão aqui.`, habitantes: (n) => `${n} mil habitantes`,
+  lideramCidades: (m) => `Quem lidera em cada cidade, ${m}`, mapaCidades: (n, de) => `${n === de ? `As ${n}` : `${n} das ${de}`} maiores cidades (Censo 2022). Tamanho do ponto: população.`,
+  empates: (n) => ` Em ${n} delas há empate no 1º lugar, e vale o modelo que a Fenabrave lista primeiro.`, empatada: "Empate no 1º lugar",
+  lideraCidades: "Em quantas cidades cada modelo lidera", outros: (m, c) => `${m === 1 ? "Mais 1 modelo lidera" : `Outros ${m} modelos lideram`} em ${c} ${c === 1 ? "cidade" : "cidades"}.`,
+  ondeLidera: (c, n, quais, resto) => `O ${c} lidera em ${n} ${n === 1 ? "cidade" : "cidades"}: ${quais}${resto ? ` e mais ${resto}` : ""}.`,
   unidades: (n) => `${n} emplacamentos`, dosVinte: (p) => `${p} do top 20`,
   fatias: "Fatia de cada região nos emplacamentos do Brasil",
   fatiasNota: (n, de) => `O Sudeste ficou com mais da metade em ${n === de ? `todos os ${de}` : `${n} dos ${de}`} meses. A linha vertical marca o mês escolhido; clique no gráfico para mudar.`,
@@ -99,10 +104,10 @@ const T = EN ? {
   carroNota: "Soma dos 20 mais vendidos de cada estado da região. Com +, o número real é maior: algum estado deixou o modelo fora da lista.", roxo: " Em roxo, marcas chinesas.",
   incerto: (r, a, c, max) => `${r}: o ${a} aparece na frente, mas não é certo, porque o ${c} pode ter chegado a ${max}.`,
   vinte: "Os 20 mais vendidos", vinteNota: "Barra: emplacamentos no mês. À direita, a mudança de posição em relação ao mês anterior.",
-  evolucao: "Evolução do top 3", historico: "Histórico", ver: "Forma de ver",
-  explica: { evolucao: "Emplacamentos por mês, todos na mesma escala. Listrado: sem dado, fora do top 20.", historico: "Cor mais forte: mais emplacamentos. Listrado: sem dado, fora do top 20." },
-  semAno: "sem ano anterior", sobreAno: (v, m) => `${v} sobre ${m}`, doTotal: (p) => `${p} do total oficial`,
-  agora: (p) => `agora em ${p}º lugar`, semAlta: "nenhum modelo subiu", semAnterior: "sem mês anterior", posicoes: (n) => `▲ ${n} ${n === 1 ? "posição" : "posições"} no mês`, destacar: "clique para destacar",
+  evolucao: "Evolução do top 3", historico: "Histórico", indicadores: "Indicadores", ver: "Forma de ver",
+  explica: { evolucao: "Emplacamentos por mês, todos na mesma escala. Listrado: sem dado, fora do top 20.", historico: "Cor mais forte: mais emplacamentos. Listrado: sem dado, fora do top 20.", indicadores: "Mês a mês, com o valor do mês escolhido e do mesmo mês do ano anterior." },
+  corDoLider: "na cor da marca que liderou", semAno: "sem ano anterior", sobreAno: (v, m) => `${v} sobre ${m}`, doTotal: (p) => `${p} do total oficial`,
+  destacar: "clique para destacar",
   capitais: "Em toda capital, a fatia dos carros supera a da população",
   capitaisNota: (de, ate, ano) => `Peso da capital no estado, ${de} a ${ate} de ${ano}. A maior distância fica no topo. À esquerda, a marca líder no mês escolhido.`,
   capitaisPosicao: (c) => `À esquerda, a posição do ${c} no mês escolhido.`,
@@ -115,8 +120,6 @@ const T = EN ? {
   semDadoCurto: "sem dado", entrou: "entrou",
   carregando: "Carregando as cidades…", erro: "As cidades não carregaram. Clique na aba para tentar de novo.",
   como: "Como cada indicador é calculado", base: "Documentação das tabelas", csv: "Indicadores de todos os lugares e meses (CSV)",
-  copiar: "Copiar para um agente de IA", copiado: "Copiado", copiarDica: "Copia os números desta aba, com as definições e os limites, para colar no Claude, no ChatGPT ou em outro agente.",
-  md: { titulo: "Carros mais vendidos no Brasil", indicadores: "Indicadores", posicao: "Posição", modelo: "Modelo", marca: "Marca", n: "Emplacamentos", antes: "Posição no mês anterior", lidera: "Lugares em que lidera", estado: "Estado", regiao: "Região", fatia: "Fatia dos carros do Brasil", mil: "Carros por 100 mil habitantes", capital: "Capital", carros: "Fatia dos carros do estado", gente: "Fatia da população do estado", cuidados: "Antes de concluir", mais: "Mais dados" },
   zero: "Sem dado não é zero.", zeroTexto: " A Fenabrave só publica os 20 modelos mais emplacados. Fora da lista, sabemos apenas que o modelo não passou do 20º colocado.",
   fonte: "Fonte: Fenabrave, emplacamentos de automóveis, com vendas diretas e frotas. População (Censo 2022) e malha dos estados: IBGE.",
   imagens: "Miniaturas dos carros: geradas com o Gemini a partir de fotos do Wikimedia Commons. Bandeiras dos estados: Wikimedia Commons (domínio público); a do Brasil, flag-icons (licença MIT).",
@@ -126,7 +129,6 @@ const PAGINA = `
   <div class="niveis" role="group" aria-label="${T.abasNome}">
     ${Object.entries(T.abas).map(([k, v]) => `<button type="button" data-aba="${k}">${v}</button>`).join("")}
     <p class="nota" id="x-ajuda"></p>
-    <button id="x-copiar" type="button"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M5.5 5.5h8v9h-8zM10.5 5.5v-4h-8v9h3" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span>${T.copiar}</span></button>
   </div>
   <div class="tempo">
     <div class="campo"><span class="rotulo-campo">${T.mesAno}<span class="nota" id="x-dados-ate"></span></span>
@@ -168,8 +170,8 @@ const num = (n) => n.toLocaleString(LOCAL);
 const rotulo = (m) => T.curto(T.meses[+m.slice(5) - 1], m.slice(0, 4));
 
 let raiz, D, E = {};                       // data; place by code: BR, MG, MG-Belo Horizonte
-// uf: place shown in the tab. lugar: last place the reader chose, which goes along to the next tab.
-const S = { aba: "brasil", uf: "BR", lugar: null, mes: 0, forma: "evolucao", modelo: null, chinesas: false, regiao: null };
+// uf: place shown in the tab. lugar: last place the reader chose, which goes along to the next tab. recorte: part of the map of cities.
+const S = { aba: "brasil", uf: "BR", lugar: null, mes: 0, forma: "evolucao", modelo: null, chinesas: false, regiao: null, recorte: "BR" };
 const N = {};                               // places of each level, and how many have a Chinese brand in the lead each month
 const ABAS = {};                            // {nivel, monta, caixa, pinta}: a tab is built on its first visit
 const cor = (i) => CORES[marca(i)] || CINZA;
@@ -177,12 +179,13 @@ const nome = (i) => D.modelos[i][0];
 const marca = (i) => D.modelos[i][1];
 const chinesa = (i) => !!D.modelos[i][2];
 const marcaTexto = (i) => marca(i) === "VW" ? "Volkswagen" : marca(i);   // full name in sentences and tooltips; VW only in the legend
-const posicao = (uf, mes, i) => E[uf].rank[mes]?.get(i);   // {p, n} or undefined
-const lider = (uf, mes) => E[uf].listas[mes]?.[0];
+const posicao = (uf, mes, i) => E[uf].rank?.[mes]?.get(i);   // {p, n} or undefined
+const lider = (uf, mes) => (E[uf].lider ? E[uf].lider[mes] : E[uf].listas[mes]?.[0]) ?? undefined;   // for a city, known before its lists arrive
 const pct = (n, casas = 0) => `${n.toLocaleString(LOCAL, { minimumFractionDigits: casas, maximumFractionDigits: casas })}%`;
 const variacao = (v) => v ? `${v > 0 ? "▲" : "▼"} ${pct(Math.abs(v), 1)}` : `= ${pct(0, 1)}`;
 const nomeUf = (e) => e.sigla ? `${e.nome} (${e.sigla})` : e.nome;
 const mesAtual = () => rotulo(D.meses[S.mes]);
+const lista = (nomes, completa) => completa ? new Intl.ListFormat(LOCAL).format(nomes) : nomes.join(", ");
 
 // ---------- tooltip ----------
 let dica;
@@ -223,7 +226,12 @@ function muda(novo) {
   Object.assign(S, novo);
   desenha();
 }
-const vaiPara = (uf) => muda({ uf, lugar: uf });
+// Only a city may have to wait for its file. Until it arrives, the city before it stays on the screen; the last click wins.
+async function vaiPara(uf, resto = {}) {
+  S.lugar = uf;
+  try { if (E[uf].sigla) await carregaListas(uf); } catch { $("ajuda").textContent = T.erro; return; }
+  if (S.lugar === uf) muda({ uf, ...resto });
+}
 const escolheUf = (uf) => vaiPara(S.uf === uf ? "BR" : uf);   // a second click goes back to the whole country
 const escolheModelo = (i) => muda({ modelo: S.modelo === i ? null : i });
 const escolheRegiao = (r) => muda({ regiao: S.regiao === r ? null : r });
@@ -234,15 +242,19 @@ function lugarNaAba(aba) {
   if (aba === "estados") return estado || S.lugar || "SP";
   if (!estado) return aba === "capitais" ? "MG-Belo Horizonte" : "SP-São Paulo";
   if (aba === "cidades" && sigla) return S.lugar;
-  const capital = N.cidades.lugares.find((e) => e.capital && e.sigla === estado);
-  return aba === "capitais" && !capital.anos ? "MG-Belo Horizonte" : capital.uf;
+  return N[aba].lugares.find((e) => e.capital && e.sigla === estado)?.uf || "MG-Belo Horizonte";   // Brasília is not among the capitals
 }
+const carregaAba = async (aba) => {
+  if (aba !== "capitais" && aba !== "cidades") return;
+  await carregaCidades(aba);
+  await carregaListas(lugarNaAba(aba));
+};
+let pedida;
 async function escolheAba(aba) {
-  if (aba === "capitais" || aba === "cidades") {
-    if (!N.cidades) $("ajuda").textContent = T.carregando;
-    try { await carregaCidades(); } catch (e) { $("ajuda").textContent = T.erro; return; }
-  }
-  muda({ uf: lugarNaAba(aba), aba });
+  pedida = aba;
+  if (!ABAS[aba].caixa) $("ajuda").textContent = T.carregando;
+  try { await carregaAba(aba); } catch { $("ajuda").textContent = T.erro; return; }
+  if (pedida === aba) muda({ uf: lugarNaAba(aba), aba });
 }
 const botao = (e, acao) => {
   e.addEventListener("click", acao);
@@ -298,50 +310,32 @@ const CARTOES = {
   soma: ["soma_lista", ({ ind, totais }, m) => ({
     valor: ind.soma[m] === null ? "–" : num(ind.soma[m]),
     linhas: [ind.ano[m] === null ? T.semAno : T.sobreAno(variacao(ind.ano[m]), rotulo(D.meses[m - 12])), totais?.[m] ? T.doTotal(pct(ind.soma[m] / totais[m] * 100)) : ""],
-    serie: ind.soma, texto: num,
   })],
   lider: ["fatia_lider", ({ ind, listas }, m) => listas[m]?.length ? {
-    valor: nome(listas[m][0]), linhas: [T.dosVinte(pct(ind.lider[m], 1)), T.unidades(num(listas[m][1]))], modelo: listas[m][0],
+    valor: nome(listas[m][0]), linhas: [T.dosVinte(pct(ind.lider[m], 1)), listas[m][1] === listas[m][3] ? T.empatada : T.unidades(num(listas[m][1]))], modelo: listas[m][0],
   } : { valor: "–", linhas: [""] }],
-  chinesas: ["fatia_chinesas", ({ ind }, m) => ({
-    valor: ind.chinesas[m] === null ? "–" : pct(ind.chinesas[m], 1), linhas: [T.dosVinte("").trim(), T.destacar], serie: ind.chinesas, texto: (v) => pct(v, 1),
-  })],
-  alta: ["maior_alta", ({ ind, listas }, m) => {
-    const a = ind.alta[m];
-    return a ? { valor: nome(a[0]), linhas: [T.posicoes(a[1]), T.agora(listas[m].indexOf(a[0]) / 2 + 1)], modelo: a[0] } : { valor: "–", linhas: [m ? T.semAlta : T.semAnterior] };
-  }],
+  chinesas: ["fatia_chinesas", ({ ind }, m) => ({ valor: ind.chinesas[m] === null ? "–" : pct(ind.chinesas[m], 1), linhas: [T.dosVinte("").trim(), T.destacar] })],
 };
-function montaCartoes(pai, quais) {
-  const div = el("div", { className: `cartoes de-${quais.length}` }, pai);
-  const cartoes = quais.map((k) => {
-    const [coluna, le] = CARTOES[k];
+function montaCartoes(pai) {
+  const div = el("div", { className: "cartoes" }, pai);
+  const cartoes = Object.entries(CARTOES).map(([k, [coluna, le]]) => {
     const c = el(k === "soma" ? "div" : "button", { className: `cartao ${k}` }, div);
+    const titulo = el("span", { className: "titulo", textContent: definicao(coluna)[0] }, c), valor = el("strong", {}, c);
+    const texto = el("span", { className: "texto" }, c), linhas = [0, 1].map(() => el("span", {}, texto));
+    const carro = k === "lider" ? el("img", { alt: "", width: 100, height: 50 }, c) : null;
+    for (const x of [titulo, valor, texto]) comDica(x, () => definicao(coluna)[1] + (k === "soma" ? `\n${definicao("variacao_ano")[1]}` : ""));
     if (k !== "soma") c.type = "button";
-    const titulo = el("span", { className: "titulo", textContent: definicao(coluna)[0] }, c), texto = el("span", { className: "texto" }, c);
-    const valor = el("strong", {}, texto), linhas = [0, 1].map(() => el("span", { className: "linha" }, texto));
-    const mini = k === "soma" || k === "chinesas" ? el("span", { className: "mini", ariaHidden: "true" }, c) : null;
-    const carro = mini ? null : el("img", { alt: "", width: 100, height: 50 }, c);
-    const barras = mini && D.meses.map((mes, m) => {
-      const b = el("i", {}, mini);
-      comDica(b, () => { const { serie, texto: escreve } = le(E[S.uf], S.mes); return `${rotulo(mes)}\n${serie[m] === null ? T.semDadoCurto : escreve(serie[m])}`; });
-      return b;
-    });
-    for (const x of [titulo, texto]) comDica(x, () => definicao(coluna)[1] + (k === "soma" ? `\n${definicao("variacao_ano")[1]}` : ""));
     if (k === "chinesas") c.addEventListener("click", () => muda({ chinesas: !S.chinesas }));
-    else if (k !== "soma") c.addEventListener("click", () => { const { modelo } = le(E[S.uf], S.mes); if (modelo !== undefined) escolheModelo(modelo); });
+    if (k === "lider") c.addEventListener("click", () => { const i = lider(S.uf, S.mes); if (i !== undefined) escolheModelo(i); });
     return () => {
       const v = le(E[S.uf], S.mes);
       valor.textContent = v.valor;
       linhas.forEach((l, n) => { l.textContent = v.linhas[n] || ""; });
-      if (mini) {
-        const max = Math.max(...v.serie);
-        barras.forEach((b, m) => { b.style.height = `${(v.serie[m] || 0) / max * 100}%`; b.className = m === S.mes ? "agora" : ""; });
-      } else {
+      if (carro) {
         carro.hidden = !temFoto(v.modelo);
         if (!carro.hidden && carro.getAttribute("src") !== foto(v.modelo)) carro.src = foto(v.modelo);
       }
-      if (k === "chinesas") c.setAttribute("aria-pressed", S.chinesas);
-      else if (k !== "soma") c.setAttribute("aria-pressed", v.modelo !== undefined && S.modelo === v.modelo);
+      if (k !== "soma") c.setAttribute("aria-pressed", k === "chinesas" ? S.chinesas : v.modelo !== undefined && S.modelo === v.modelo);
     };
   });
   return () => cartoes.forEach((c) => c());
@@ -388,10 +382,10 @@ function montaLista(pai) {
   };
 }
 
-// Models by the number of places they lead: a dot for each state, or a bar when there are 100 cities.
-const quemLidera = (nivel) => {
+// Models by the number of places they lead: a dot for each state, or a bar for the cities.
+const quemLidera = (lugares) => {
   const grupos = new Map();
-  for (const e of N[nivel].lugares) {
+  for (const e of lugares) {
     const i = lider(e.uf, S.mes);
     if (i !== undefined) grupos.set(i, [...(grupos.get(i) || []), e]);
   }
@@ -461,23 +455,25 @@ function montaMapa(caixa, lugares) {
     }
   };
 }
-// Under the map: the key to the colors or, with a model chosen, the states where it sells the most.
-function pintaLegenda(div) {
-  div.replaceChildren();
-  if (S.modelo === null) {
-    const marcas = new Map();
-    for (const e of D.estados) {
-      const i = lider(e.uf, S.mes);
-      if (i !== undefined) { const c = CORES[marca(i)] ? marca(i) : ""; marcas.set(c, [i, (marcas.get(c)?.[1] || 0) + 1]); }
-    }
-    const ul = el("ul", { className: "marcas" }, div);
-    for (const [c, [i, n]] of [...marcas].sort((a, b) => !a[0] - !b[0] || b[1][1] - a[1][1])) {
-      const li = el("li", {}, ul);
-      if (c) selo(i, li); else el("span", { className: "selo" }, li).style.background = CINZA;
-      li.append(el("span", { textContent: c || T.outras }), el("b", { textContent: n }));
-    }
-    return;
+// The key to the colors of a map: each brand and how many places it leads.
+function pintaMarcas(div, lugares) {
+  const marcas = new Map();
+  for (const e of lugares) {
+    const i = lider(e.uf, S.mes);
+    if (i !== undefined) { const c = CORES[marca(i)] ? marca(i) : ""; marcas.set(c, [i, (marcas.get(c)?.[1] || 0) + 1]); }
   }
+  const ul = el("ul", { className: "marcas" });
+  for (const [c, [i, n]] of [...marcas].sort((a, b) => !a[0] - !b[0] || b[1][1] - a[1][1])) {
+    const li = el("li", {}, ul);
+    if (c) selo(i, li); else el("span", { className: "selo" }, li).style.background = CINZA;
+    li.append(el("span", { textContent: c || T.outras }), el("b", { textContent: n }));
+  }
+  div.replaceChildren(ul);
+}
+// Under the map of Brazil: that key or, with a model chosen, the states where it sells the most.
+function pintaLegenda(div) {
+  if (S.modelo === null) { pintaMarcas(div, D.estados); return; }
+  div.replaceChildren();
   const total = posicao("BR", S.mes, S.modelo)?.n;
   const onde = D.estados.map((e) => [e, posicao(e.uf, S.mes, S.modelo)?.n]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 5);
   el("p", { textContent: T.ondeMais + (total ? T.doBrasil : "") }, div);
@@ -527,7 +523,7 @@ function montaBrasil(caixa) {
     partes.forEach((p) => p());
     ver.textContent = T.ver20(E[S.uf].nome);
     lideres.replaceChildren();
-    for (const [i, onde] of quemLidera("estados")) {
+    for (const [i, onde] of quemLidera(D.estados)) {
       const linha = linhaDeModelo(i, lideres);
       linha.append(el("span", { className: "quantos", textContent: onde.length }));
       const pontos = el("span", { className: "bolinhas" }, linha);
@@ -645,34 +641,51 @@ function montaRegioes(caixa) {
 }
 
 // ---------- States: indicators, the top 20 and, only here, the series. In the cities, too many months of a model are missing ----------
+// One column per month. A click on it changes the month of the whole dashboard.
+function colunasPorMes(pai, valores, { maximo, pinta, texto, escreve }) {
+  const g = el("div", { className: `colunas${escreve ? " com-numero" : ""}` }, pai), ultimo = valores.length - 1;
+  valores.forEach((v, m) => {
+    const tem = v !== undefined && v !== null;
+    const c = el("button", { type: "button", tabIndex: -1, className: `${tem ? "" : "vazio"}${m === S.mes ? " agora" : ""}`, ariaLabel: texto(m).replace("\n", ": ") }, g);
+    if (tem && escreve && (m === S.mes || m === S.mes - 12)) el("span", { className: m < 2 ? "inicio" : m > ultimo - 2 ? "fim" : "", textContent: escreve(v) }, c);
+    const barra = el("i", {}, c);
+    if (tem) { barra.style.height = `${v / maximo * 100}%`; barra.style.background = pinta(m); }
+    c.addEventListener("click", () => { toca(false); muda({ mes: m }); });
+    comDica(c, () => texto(m));
+  });
+  const eixo = el("div", { className: "eixo" }, pai);
+  el("span", { textContent: rotulo(D.meses[0]) }, eixo);
+  el("span", { textContent: rotulo(D.meses[ultimo]) }, eixo);
+}
 const formas = {
   // The three leaders of the month, on the same scale. A month without data stays striped, never at zero.
   evolucao(caixa) {
-    const div = el("div", { className: "evolucao" });
-    const l = E[S.uf].listas[S.mes] || [], quantos = D.meses.length;
+    const div = el("div", { className: "evolucao" }), l = E[S.uf].listas[S.mes] || [];
     const quais = [l[0], l[2], l[4]].filter((i) => i !== undefined);
     if (S.modelo !== null && !quais.includes(S.modelo)) quais.push(S.modelo);   // a model chosen by the reader comes along
-    const max = Math.max(...quais.flatMap((i) => D.meses.map((_, m) => posicao(S.uf, m, i)?.n || 0)));
+    const maximo = Math.max(...quais.flatMap((i) => D.meses.map((_, m) => posicao(S.uf, m, i)?.n || 0)));
     for (const i of quais) {
-      const r = posicao(S.uf, S.mes, i);
-      const f = el("div", { className: "modelo" }, div);
+      const r = posicao(S.uf, S.mes, i), f = el("div", { className: "modelo" }, div);
       const t = el("button", { type: "button", className: `nome${S.modelo === i ? " marcado" : ""}` }, f);
       if (temFoto(i)) el("img", { className: "carro", alt: "", src: foto(i), width: 150, height: 75 }, t);
       el("b", { textContent: `${r ? `${T.lugar(r.p)} ` : ""}${nome(i)}` }, t);
       el("span", { textContent: `${marcaTexto(i)}, ${r ? num(r.n) : T.semDadoCurto}` }, t);
       t.addEventListener("click", () => escolheModelo(i));
-      const g = el("div", { className: "colunas" }, f);
-      for (let m = 0; m < quantos; m++) {
-        const q = posicao(S.uf, m, i);
-        const c = el("button", { type: "button", tabIndex: -1, className: `${q ? "" : "vazio"}${m === S.mes ? " agora" : ""}`, ariaLabel: `${nome(i)}, ${rotulo(D.meses[m])}: ${situacao(S.uf, m, i)}` }, g);
-        const barra = el("i", {}, c);
-        if (q) { barra.style.height = `${q.n / max * 100}%`; barra.style.background = cor(i); }
-        c.addEventListener("click", () => { toca(false); muda({ mes: m }); });
-        comDica(c, () => `${nome(i)}, ${rotulo(D.meses[m])}\n${situacao(S.uf, m, i)}`);
-      }
-      const eixo = el("div", { className: "eixo" }, f);
-      el("span", { textContent: rotulo(D.meses[0]) }, eixo);
-      el("span", { textContent: rotulo(D.meses[quantos - 1]) }, eixo);
+      colunasPorMes(f, D.meses.map((_, m) => posicao(S.uf, m, i)?.n), { maximo, pinta: () => cor(i), texto: (m) => `${nome(i)}, ${rotulo(D.meses[m])}\n${situacao(S.uf, m, i)}` });
+    }
+    caixa.replaceChildren(div);
+  },
+
+  // The indicators of the cards, each on its own scale. Only the chosen month and the same month a year before carry the number.
+  indicadores(caixa) {
+    const div = el("div", { className: "evolucao" }), { ind, listas } = E[S.uf], um = (v) => pct(v, 1);
+    for (const [cartao, serie, escreve, pinta] of [
+      ["soma", ind.soma, num, () => "var(--destaque)"], ["lider", ind.lider, um, (m) => cor(listas[m][0])], ["chinesas", ind.chinesas, um, () => "var(--chinesa)"],
+    ]) {
+      const [coluna, le] = CARTOES[cartao], f = el("div", { className: "modelo" }, div), t = el("div", { className: "nome" }, f);
+      el("b", { textContent: definicao(coluna)[0] }, t);
+      el("span", { textContent: { soma: le(E[S.uf], S.mes).linhas[0], lider: T.corDoLider, chinesas: T.dosVinte("").trim() }[cartao] }, t);
+      colunasPorMes(f, serie, { maximo: Math.max(...serie), pinta, escreve, texto: (m) => `${rotulo(D.meses[m])}: ${serie[m] === null ? T.semDadoCurto : escreve(serie[m])}${cartao === "lider" && serie[m] !== null ? `\n${nome(listas[m][0])}` : ""}` });
     }
     caixa.replaceChildren(div);
   },
@@ -702,7 +715,7 @@ const formas = {
 };
 function montaEstados(caixa) {
   const topo = el("section", { className: "largura" }, caixa), linha = el("div", { className: "linha-lugar" }, topo);
-  const partes = [montaTituloDoLugar(linha, (e) => `${nomeUf(e)}, ${mesAtual()}`), montaBrasilOuEstado(linha), montaCartoes(topo, ["soma", "lider", "chinesas", "alta"])];
+  const partes = [montaTituloDoLugar(linha, (e) => `${nomeUf(e)}, ${mesAtual()}`), montaBrasilOuEstado(linha), montaCartoes(topo)];
   const c = colunas(caixa), a = secao(c, T.vinte), b = el("section", {}, c);
   el("p", { className: "nota", textContent: T.vinteNota }, a);
   partes.push(montaLista(a));
@@ -772,7 +785,6 @@ function montaPesos(pai) {
     }
   };
 }
-const tresCartoes = ["soma", "lider", "chinesas"];   // no "biggest climb": in a city, a few cars move a model many places
 function montaCapitais(caixa) {
   const c = colunas(caixa), a = secao(c, T.capitais), b = secao(c, "", "detalhe");
   const nota = el("p", { className: "nota duas-linhas" }, a), pintaPesos = montaPesos(a);
@@ -781,7 +793,7 @@ function montaCapitais(caixa) {
   b.titulo.remove();
   const qual = escolha(el("div", { className: "filtros" }, b), T.capital, vaiPara), pintaTitulo = montaTituloDoLugar(b, (e) => `${nomeUf(e)}, ${mesAtual()}`);
   opcoes(qual, N.capitais.lugares);
-  const partes = [pintaPesos, pintaTitulo, montaCartoes(b, tresCartoes)];
+  const partes = [pintaPesos, pintaTitulo, montaCartoes(b)];
   el("h3", { textContent: T.vinte }, b);
   el("p", { className: "nota", textContent: T.vinteNota }, b);
   partes.push(montaLista(b));
@@ -794,84 +806,162 @@ function montaCapitais(caixa) {
   };
 }
 
-// ---------- Cities: state and city filters, the top 20 and how many cities each model leads ----------
-function montaCidades(caixa) {
-  const c = colunas(caixa, "cidades"), a = secao(c, "", "detalhe"), b = secao(c, T.lideraCidades);
-  a.titulo.remove();
-  const { lugares } = N.cidades, daUf = (uf) => lugares.filter((e) => e.sigla === uf);
-  const filtros = el("div", { className: "filtros" }, a), pintaTitulo = montaTituloDoLugar(a, (e) => `${nomeUf(e)}, ${mesAtual()}`);
-  const estado = escolha(filtros, T.estado, (uf) => vaiPara(daUf(uf).find((e) => e.capital).uf)), cidade = escolha(filtros, T.cidade, vaiPara);
-  opcoes(estado, D.estados);
-  const partes = [pintaTitulo, montaCartoes(a, tresCartoes)];
-  el("h3", { textContent: T.vinte }, a);
-  el("p", { className: "nota", textContent: T.vinteNota }, a);
-  partes.push(montaLista(a));
-  const nota = el("p", { className: "nota" }, b), lideres = el("div", { className: "lideres com-barras" }, b);
-  const umaCada = el("h4", { textContent: T.umaCada }, b), uma = el("div", { className: "etiquetas" }, b);
-  const onde = el("h4", {}, b), etiquetas = el("div", { className: "etiquetas" }, b);
+// ---------- Cities: a map of dots, the models that lead the most, and the top 20 of one city. Made for many more cities than today ----------
+const semAcento = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// A field that suggests the cities as the reader types, the largest first.
+function montaBusca(pai) {
+  const { lugares } = N.cidades, SUGESTOES = 8;
+  const div = el("div", { className: "busca" }, pai);
+  const campo = el("input", { type: "text", autocomplete: "off", spellcheck: false, placeholder: T.buscar, ariaLabel: T.buscar, role: "combobox", ariaExpanded: "false", ariaAutoComplete: "list" }, div);
+  const ul = el("ul", { role: "listbox", id: "x-sugestoes", ariaLabel: T.niveis.cidades[1], hidden: true }, div);
+  campo.setAttribute("aria-controls", ul.id);
+  let achadas = [], vez = 0;
+  const fecha = () => { ul.hidden = true; campo.ariaExpanded = "false"; campo.removeAttribute("aria-activedescendant"); };
+  const devolve = () => { campo.value = nomeUf(E[S.uf]); fecha(); };
+  const escolhe = (e) => { campo.value = nomeUf(e); fecha(); vaiPara(e.uf); };
+  const marca = (k) => {
+    vez = (k + achadas.length) % achadas.length;
+    [...ul.children].forEach((li, n) => li.setAttribute("aria-selected", n === vez));
+    campo.setAttribute("aria-activedescendant", ul.children[vez].id);
+  };
+  const procura = (texto) => {
+    const busca = semAcento(texto.trim()), comeco = [], meio = [];
+    for (const e of lugares) {
+      const onde = busca ? (e.chave ||= semAcento(nomeUf(e))).indexOf(busca) : 0;
+      if (onde === 0) comeco.push(e); else if (onde > 0) meio.push(e);
+      if (comeco.length === SUGESTOES) break;
+    }
+    achadas = [...comeco, ...meio].slice(0, SUGESTOES);
+    ul.replaceChildren(...achadas.map((e, n) => {
+      const li = el("li", { role: "option", id: `x-sugestao-${n}`, textContent: nomeUf(e) });
+      li.addEventListener("pointerdown", (ev) => { ev.preventDefault(); escolhe(e); });   // before the field loses the focus
+      return li;
+    }));
+    if (achadas.length) marca(0); else el("li", { className: "nenhuma", textContent: T.nenhuma(lugares.length) }, ul);
+    ul.hidden = false;
+    campo.ariaExpanded = "true";
+  };
+  campo.addEventListener("focus", () => campo.select());
+  campo.addEventListener("click", () => ul.hidden && procura(""));
+  campo.addEventListener("input", () => procura(campo.value));
+  campo.addEventListener("blur", devolve);
+  campo.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape") {
+      if (!ul.hidden) { ev.preventDefault(); devolve(); campo.select(); }   // the first one closes the list, the next one the dashboard
+      return;
+    }
+    if (ev.key === "Enter") { if (!ul.hidden && achadas.length) escolhe(achadas[vez]); return; }
+    if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+    ev.preventDefault();
+    if (ul.hidden) procura(""); else if (achadas.length) marca(vez + (ev.key === "ArrowDown" ? 1 : -1));
+  });
+  return () => { if (document.activeElement !== campo || ul.hidden) campo.value = nomeUf(E[S.uf]); };
+}
+const doRecorte = () => S.recorte === "BR" ? N.cidades.lugares : N.cidades.lugares.filter((e) => e.sigla === S.recorte);
+const textoCidade = (e) => {
+  const i = lider(e.uf, S.mes);
+  return `${nomeUf(e)}\n${i === undefined ? T.semCarro : `${nome(i)} (${marcaTexto(i)})${e.empates?.includes(S.mes) ? `. ${T.empatada}` : ""}`}\n${T.habitantes(num(e.hab))}`;
+};
+// One dot per city, colored by the brand that leads there. The whole map has a single set of listeners, which look for the dot
+// closest to the pointer: small dots stay easy to hit, and thousands of them would cost no more than a hundred.
+function montaPontos(caixa, aoMudarRecorte) {
+  const L = D.w + 8, A = D.h + 8, PERTO = 18;   // PERTO: how far from a dot a click still counts, in pixels
+  const mapa = svg("svg", { viewBox: `-4 -4 ${L} ${A}`, class: "pontos", role: "img" }, caixa);
+  const estados = new Map(D.estados.map((e) => [e.uf, svg("path", { d: e.d }, mapa)]));
+  const g = svg("g", {}, mapa), { lugares } = N.cidades, raio = (e) => 0.11 * Math.sqrt(e.hab) + 1.5;
+  const pontos = new Map(lugares.map((e) => [e, svg("circle", { cx: e.x, cy: e.y }, g)]));   // the largest first, so the small ones stay on top
+  const anel = svg("circle", { class: "anel" }, mapa);
+  let recorte, escala = 1, naTela = lugares;
+  const perto = (ev) => {
+    const m = mapa.getScreenCTM(), x = (ev.clientX - m.e) / m.a, y = (ev.clientY - m.f) / m.d;
+    let melhor, menor = PERTO / m.a;
+    for (const e of naTela) {
+      const d = Math.hypot(e.x - x, e.y - y) - raio(e) * escala / 2;   // half of the radius: a large dot does not hide its neighbours
+      if (d < menor) { menor = d; melhor = e; }
+    }
+    return melhor;
+  };
+  let sob;
+  comDica(mapa, () => sob ? textoCidade(sob) : "");
+  mapa.addEventListener("pointermove", (ev) => {
+    sob = perto(ev);
+    mapa.style.cursor = sob || ev.target.dataset.uf ? "pointer" : "";
+    if (sob) carregaListas(sob.uf).catch(() => {});   // the click that comes next will not have to wait
+  }, true);
+  mapa.addEventListener("click", (ev) => {
+    const e = perto(ev), { uf } = ev.target.dataset;
+    if (e) vaiPara(e.uf); else if (uf) aoMudarRecorte(uf === S.recorte ? "BR" : uf);
+  });
+  for (const [uf, p] of estados) p.dataset.uf = uf;
   return () => {
+    if (recorte !== S.recorte) {
+      recorte = S.recorte;
+      const b = recorte === "BR" ? { x: 0, y: 0, width: D.w, height: D.h } : estados.get(recorte).getBBox();
+      const w = Math.max(b.width, b.height * L / A) * (recorte === "BR" ? 1 : 1.12) + 8, h = w * A / L;
+      escala = w / L;
+      mapa.setAttribute("viewBox", `${b.x + b.width / 2 - w / 2} ${b.y + b.height / 2 - h / 2} ${w} ${h}`);
+      mapa.style.setProperty("--escala", escala);
+      naTela = doRecorte();
+      for (const [uf, p] of estados) p.classList.toggle("longe", recorte !== "BR" && uf !== recorte);
+      for (const [e, c] of pontos) { c.style.display = recorte === "BR" || e.sigla === recorte ? "" : "none"; c.setAttribute("r", raio(e) * escala); }
+    }
+    for (const [e, c] of pontos) {
+      const i = lider(e.uf, S.mes);
+      c.style.fill = i === undefined ? "url(#x-falta)" : cor(i);
+      c.classList.toggle("fraco", S.modelo !== null && i !== S.modelo);
+    }
+    const e = E[S.uf];
+    anel.style.display = recorte === "BR" || e.sigla === recorte ? "" : "none";
+    for (const [k, v] of [["cx", e.x], ["cy", e.y], ["r", (raio(e) + 3) * escala]]) anel.setAttribute(k, v);
+    mapa.setAttribute("aria-label", T.lideramCidades(mesAtual()));
+  };
+}
+function montaCidades(caixa) {
+  const c = colunas(caixa, "cidades"), a = secao(c), b = el("section", { className: "detalhe" }, c);
+  const capital = (uf) => N.cidades.lugares.find((e) => e.capital && e.sigla === uf).uf;
+  const mudaRecorte = (uf) => vaiPara(uf === "BR" || uf === E[S.uf].sigla ? S.uf : capital(uf), { recorte: uf });
+  const div = el("div", { className: "lugar", role: "group", ariaLabel: T.onde }, a), br = el("button", { type: "button", textContent: T.brasil }, div);
+  br.addEventListener("click", () => mudaRecorte("BR"));
+  const estado = escolha(div, T.estado, mudaRecorte);
+  opcoes(estado, D.estados, T.escolher(T.niveis.estados[0]));
+  const nota = el("p", { className: "nota duas-linhas" }, a), partes = [montaPontos(a, mudaRecorte)], ir = el("button", { type: "button", className: "ir-estados ir-cidade" }, a), chave = el("div", { className: "chave-mapa" }, a);
+  ir.addEventListener("click", () => b.scrollIntoView({ behavior: "smooth" }));   // only in one column, where the city is far below the map
+  el("h4", { textContent: T.lideraCidades }, a);
+  const LINHAS = 8, lideres = el("div", { className: "lideres com-barras" }, a), resto = el("p", { className: "nota duas-linhas" }, a);
+  partes.push(montaBusca(b), montaTituloDoLugar(b, (e) => `${nomeUf(e)}, ${mesAtual()}`), montaCartoes(b));
+  el("h3", { textContent: T.vinte }, b);
+  el("p", { className: "nota", textContent: T.vinteNota }, b);
+  partes.push(montaLista(b));
+  return () => {
+    if (S.recorte !== "BR" && E[S.uf].sigla !== S.recorte) S.recorte = "BR";   // a city from another state, found in the search
     partes.forEach((p) => p());
-    const { sigla } = E[S.uf];
-    if (estado.value !== sigla || !cidade.options.length) { estado.value = sigla; opcoes(cidade, daUf(sigla)); }
-    cidade.value = S.uf;
-    nota.textContent = T.lideraCidadesNota(mesAtual());
-    const todos = quemLidera("cidades"), maximo = todos[0][1].length;
+    a.titulo.textContent = T.lideramCidades(mesAtual());
+    estado.value = S.recorte === "BR" ? "" : S.recorte;
+    br.setAttribute("aria-pressed", S.recorte === "BR");
+    estado.parentNode.classList.toggle("ativo", S.recorte !== "BR");
+    const lugares = doRecorte(), empates = lugares.filter((e) => e.empates?.includes(S.mes)).length;
+    nota.textContent = T.mapaCidades(lugares.length, N.cidades.lugares.length) + (empates ? T.empates(empates) : "");
+    ir.textContent = T.ver20(nomeUf(E[S.uf]));
+    pintaMarcas(chave, lugares);
+    const todos = quemLidera(lugares), maximo = todos[0]?.[1].length, mostra = todos.slice(0, LINHAS), daVez = todos.find(([i]) => i === S.modelo);
+    if (daVez && !mostra.includes(daVez)) mostra[LINHAS - 1] = daVez;   // the chosen model always has its row
     lideres.replaceChildren();
-    uma.replaceChildren();
-    for (const [i, { length }] of todos) {
-      if (length === 1) { linhaDeModelo(i, uma); continue; }
+    for (const [i, { length }] of mostra) {
       const l = linhaDeModelo(i, lideres), barra = el("span", { className: "barra" }, l), x = el("i", {}, barra);
       Object.assign(x.style, { width: `${length / maximo * 100}%`, background: cor(i) });
       el("span", { textContent: length }, barra);
     }
-    umaCada.hidden = !uma.children.length;
-    const [i, cidades] = todos.find((t) => t[0] === S.modelo) || todos[0];
-    onde.textContent = T.ondeLidera(nome(i), cidades.length);
-    etiquetas.replaceChildren(...cidades.map((e) => {
-      const x = el("button", { type: "button", textContent: nomeUf(e) });
-      x.setAttribute("aria-pressed", e.uf === S.uf);
-      x.addEventListener("click", () => vaiPara(e.uf));
-      return x;
-    }));
+    const fora = todos.filter((t) => !mostra.includes(t)), CITADAS = 5;
+    if (daVez) {
+      const [i, cidades] = daVez, nomes = cidades.slice(0, CITADAS).map((e) => S.recorte === "BR" ? nomeUf(e) : e.nome);   // the largest ones
+      resto.textContent = T.ondeLidera(nome(i), cidades.length, lista(nomes, cidades.length <= CITADAS), Math.max(0, cidades.length - CITADAS));
+    } else resto.textContent = fora.length ? T.outros(fora.length, fora.reduce((n, t) => n + t[1].length, 0)) : "";
   };
 }
 Object.assign(ABAS, {
   brasil: { nivel: "estados", monta: montaBrasil }, regioes: { nivel: "regioes", monta: montaRegioes }, estados: { nivel: "estados", monta: montaEstados },
   capitais: { nivel: "capitais", monta: montaCapitais }, cidades: { nivel: "cidades", monta: montaCidades },
 });
-
-// ---------- the same numbers as text, for an AI agent: values, definitions and limits travel together ----------
-const tabelaTexto = (cabeca, linhas) => [cabeca, cabeca.map(() => "---"), ...linhas].map((l) => `| ${l.join(" | ")} |`).join("\n");
-function comoTexto() {
-  const e = E[S.uf], m = S.mes, M = T.md, partes = [];
-  const lista = (quantos) => tabelaTexto([M.posicao, M.modelo, M.marca, M.n, M.antes], [...e.rank[m]].slice(0, quantos).map(([i, r]) => [r.p, nome(i), marcaTexto(i), r.n, posicao(S.uf, m - 1, i)?.p ?? "-"]));
-  if (S.aba === "regioes") {
-    partes.push(`## ${T.fatias}`, tabelaTexto([M.regiao, M.fatia, M.mil], REGIOES.map((r) => D.regioes.find((x) => x.uf === r)).map((r) => [r.nome, pct(r.fatias[m], 1), num(r.mil[m])])));
-    partes.push(`## ${T.carroDaRegiao}`, T.carroNota, tabelaTexto([M.regiao, M.posicao, M.modelo, M.marca, M.n], REGIOES.map((r) => D.regioes.find((x) => x.uf === r)).flatMap((r) => [0, 2, 4].map((k) => { const l = r.listas[m]; return [r.nome, k / 2 + 1, nome(l[k]), marcaTexto(l[k]), `${Math.abs(l[k + 1])}${l[k + 1] < 0 ? "+" : ""}`]; }))));
-  } else {
-    if (S.aba !== "brasil") {
-      const quais = S.aba === "estados" ? Object.keys(CARTOES) : tresCartoes;
-      partes.push(`## ${M.indicadores}`, quais.map((k) => { const [c, le] = CARTOES[k], v = le(e, m); return `- ${definicao(c)[0]}: ${v.valor}${k === "chinesas" ? "" : ` (${v.linhas.filter(Boolean).join("; ")})`}. ${definicao(c)[1]}`; }).join("\n"));
-    }
-    partes.push(`## ${S.aba === "brasil" ? T.top3(nomeUf(e)) : `${T.vinte}: ${nomeUf(e)}`}`, lista(S.aba === "brasil" ? 3 : 20));
-    if (S.aba === "brasil") partes.push(`## ${T.lideram(mesAtual())}`, tabelaTexto([M.estado, M.modelo, M.marca, M.n], D.estados.map((x) => [x.nome, nome(lider(x.uf, m)), marcaTexto(lider(x.uf, m)), x.listas[m][1]])));
-    if (S.aba === "capitais") partes.push(`## ${T.capitais}`, tabelaTexto([M.capital, M.carros, M.gente], N.capitais.lugares.map((x) => [nomeUf(x), pct(x.anos[D.meses[m].slice(0, 4)][1], 1), pct(x.pop, 1)])));
-    if (S.aba === "cidades") partes.push(`## ${T.lideraCidades}`, tabelaTexto([M.modelo, M.marca, M.lidera], quemLidera("cidades").map(([i, onde]) => [nome(i), marcaTexto(i), onde.length])));
-  }
-  return [`# ${M.titulo}: ${S.aba === "regioes" ? T.abas.regioes : nomeUf(e)}, ${mesAtual()}`, ...partes,
-    `## ${M.cuidados}`, `- ${T.zero}${T.zeroTexto}\n- ${T.fonte}`, `## ${M.mais}`, `- ${T.csv}: ${$("csv").href}\n- ${T.base}: ${$("base").href}`].join("\n\n") + "\n";
-}
-async function copia() {
-  const texto = comoTexto(), rotuloDoBotao = $("copiar").querySelector("span");
-  try { await navigator.clipboard.writeText(texto); } catch (e) {   // an older browser, or a frame without that permission
-    const area = el("textarea", { value: texto, className: "copia" }, raiz);
-    area.select();
-    document.execCommand("copy");
-    area.remove();
-  }
-  rotuloDoBotao.textContent = T.copiado;
-  setTimeout(() => { rotuloDoBotao.textContent = T.copiar; }, 2000);
-}
 
 // ---------- months ----------
 function montaMeses() {
@@ -933,27 +1023,32 @@ function leEndereco() {
 
 // Gives each place its lists by model, and each level its places.
 function prepara(e) {
-  E[e.uf] = e;
   e.rank = e.listas.map((l) => {
     const r = new Map();
     for (let k = 0; k < (l?.length || 0); k += 2) r.set(l[k], { p: k / 2 + 1, n: l[k + 1] });
     return r;
   });
+  return e;
 }
+// A city comes in pieces, from up to three files, and all of them go to the same object.
+const cidade = ({ id, uf, ...resto }) => E[id] = Object.assign(E[id] || {}, resto, { uf: id, sigla: uf });
 function preparaNivel(nivel, lugares) {
-  N[nivel] = { lugares, chinesas: D.meses.map((_, m) => lugares.filter((e) => D.modelos[e.listas[m]?.[0]]?.[2]).length) };
+  N[nivel] = { lugares, chinesas: D.meses.map((_, m) => lugares.filter((e) => D.modelos[(e.lider ? e.lider[m] : e.listas[m]?.[0]) ?? -1]?.[2]).length) };
 }
-let cidades = null;
-const busca = async (arquivo) => {
-  const resposta = await fetch(arq(arquivo));
-  if (!resposta.ok) throw new Error(resposta.status);
-  return resposta.json();
+const pedidos = {};   // one request per file; one that failed can be made again
+const busca = (arquivo) => pedidos[arquivo] ||= fetch(arq(arquivo)).then((r) => {
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}).catch((e) => { delete pedidos[arquivo]; throw e; });
+const carregaCidades = async (nivel) => {
+  const lugares = await busca(`${nivel}.json`);
+  if (N[nivel]) return;
+  preparaNivel(nivel, lugares.map((e) => e.listas ? prepara(cidade(e)) : cidade(e)));
 };
-const carregaCidades = () => cidades ||= busca("cidades.json").then((lista) => {
-  for (const e of lista) { e.sigla = e.uf; e.uf = e.id; prepara(e); }
-  preparaNivel("cidades", lista);
-  preparaNivel("capitais", lista.filter((e) => e.anos));
-}).catch((e) => { cidades = null; throw e; });
+const carregaListas = async (id) => {
+  if (E[id].rank) return;
+  for (const e of await busca(`cidades/${E[id].sigla}.json`)) if (!E[e.id]?.rank) prepara(cidade(e));
+};
 
 // ---------- called by abrir.js ----------
 window.montaExplorar = async (caixa, pasta) => {
@@ -962,7 +1057,7 @@ window.montaExplorar = async (caixa, pasta) => {
   D = await busca("dados.json");
   D.brasil.nome = T.brasil;
   for (const e of D.regioes) e.nome = T.regioes[e.uf] || e.uf;
-  [D.brasil, ...D.estados].forEach(prepara);
+  for (const e of [D.brasil, ...D.estados]) E[e.uf] = prepara(e);
   S.mes = D.meses.length - 1;
   preparaNivel("estados", D.estados);
   preparaNivel("regioes", D.regioes);
@@ -991,10 +1086,8 @@ window.montaExplorar = async (caixa, pasta) => {
   for (const c in D.indicadores) $("como").append(el("dt", { textContent: definicao(c)[0] }), el("dd", { textContent: definicao(c)[1] }));
   $("base").href = new URL("../base/", base).href;
   $("csv").href = new URL("../base/indicadores.csv", base).href;
-  $("copiar").addEventListener("click", copia);
-  comDica($("copiar"), () => T.copiarDica);
   montaMeses();
-  (window.requestIdleCallback || setTimeout)(() => carregaCidades().catch(() => {}));   // ready before the first click on the tab
+  (window.requestIdleCallback || setTimeout)(() => ["capitais", "cidades"].forEach((aba) => carregaAba(aba).catch(() => {})));   // ready before the first click on the tab
 };
 window.leExplorar = () => { leEndereco(); desenha(); };
 window.paraExplorar = () => { if (D) toca(false); };

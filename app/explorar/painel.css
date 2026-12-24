@@ -38,9 +38,6 @@
   .niveis button:hover { color: var(--texto); box-shadow: inset 0 -3px var(--borda); }
   .niveis [aria-pressed=true], .niveis [aria-pressed=true]:hover { color: var(--texto); box-shadow: inset 0 -3px var(--destaque); }
   .niveis .nota { flex: 1 1 140px; margin: 0 0 12px; line-height: 1.3; text-align: right; }
-  .niveis #x-copiar { display: inline-flex; align-items: center; gap: 8px; min-height: 34px; margin: 0 0 6px; padding: 0 12px; border: 1px solid var(--contorno); border-radius: 4px; background: var(--superficie); color: var(--texto); font-size: 14px; font-weight: 500; }
-  .niveis #x-copiar:hover { background: var(--passar); box-shadow: none; }
-  .copia { position: fixed; left: 0; top: 0; opacity: 0; }
 
   /* Month: the control that changes the whole panel comes first */
   .tempo { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 10px 20px; align-items: end; margin: 10px 0 16px; padding: 14px 18px; background: var(--superficie); border: 1px solid var(--borda); border-radius: 4px; }
@@ -145,46 +142,33 @@
   .barra { display: flex; align-items: center; gap: 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .barra i { flex: none; height: 18px; border-radius: 0 4px 4px 0; transition: width .25s ease-out; }
   .lideres .barra { padding-right: 28px; }
-  .etiquetas { display: flex; flex-wrap: wrap; gap: 6px; }
-  .etiquetas button { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 9px 0 5px; border: 1px solid var(--borda); font-size: 13px; }
-  .etiquetas button > b { font-weight: 500; }
-  .etiquetas button:not(:has(.selo)) { padding: 0 9px; }
-  .etiquetas button:hover, .etiquetas .marcado { background: var(--passar); }
-  .etiquetas [aria-pressed=true] { border-color: var(--texto); font-weight: 600; }
 
   /* Place */
   .linha-lugar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; margin-bottom: 14px; }
-  .filtros { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 280px); gap: 10px; margin-bottom: 16px; }
+  .filtros { max-width: 320px; margin-bottom: 16px; }
   .lugar { display: grid; grid-template-columns: 110px 270px; }
-  .detalhe > .lugar { margin-bottom: 16px; }
   .lugar button { border-radius: 4px 0 0 4px; font-weight: 600; }
   .lugar select { border-radius: 0 4px 4px 0; border-left: 0; }
   .lugar [aria-pressed=true], .lugar .ativo select { background-color: var(--destaque); border-color: var(--destaque); color: var(--fundo); }
   .lugar .ativo::after { border-color: var(--fundo); }
   .lugar [aria-pressed=true]:hover, .lugar .ativo select:hover { background-color: var(--destaque); filter: brightness(1.12); }
 
-  /* Indicators: name, big number, comparison, and the months in small bars or the car */
-  .cartoes { display: grid; gap: 14px; grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .cartoes.de-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 14px 0 20px; }
-  .cartao { display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 116px; column-gap: 10px; align-items: end; min-height: 122px; padding: 12px 14px; border: 1px solid var(--borda); border-radius: 4px; background: none; text-align: left; font-size: 14px; }
-  .de-3 .cartao { grid-template: auto minmax(0, 1fr) 46px / minmax(0, 1fr); row-gap: 4px; padding: 10px 12px; }   /* narrow: the months or the car go below */
+  /* Indicators: name, big number, comparison and, for the leader, the car */
+  .cartoes { display: grid; gap: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .detalhe .cartoes { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) minmax(0, .9fr); gap: 10px; margin: 14px 0 20px; }
+  .cartao { display: grid; grid-template: auto auto minmax(46px, 1fr) / minmax(0, 1fr) auto; min-height: 0; padding: 10px 14px 12px; border: 1px solid var(--borda); border-radius: 4px; background: none; text-align: left; font-size: 13px; }
+  .detalhe .cartao { padding: 10px 12px; }
   button.cartao:hover { background: var(--passar); }
   button.cartao[aria-pressed=true] { border-color: var(--texto); box-shadow: inset 0 0 0 1px var(--texto); }
-  .cartao .texto { display: grid; align-self: start; }
-  .cartao .titulo { grid-column: 1 / -1; align-self: start; color: var(--texto-2); font-size: 13px; }
-  .cartao strong { font-family: var(--fonte-titulo); font-size: 1.6rem; font-weight: 600; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .de-3 .cartao strong { font-size: 1.35rem; }
-  .cartao .linha { min-height: 1.45em; line-height: 1.45; font-size: 13px; }
-  .cartao .linha + .linha { color: var(--texto-2); }
+  .cartao .titulo, .cartao strong { grid-column: 1 / -1; }
+  .cartao .titulo { color: var(--texto-2); white-space: nowrap; }
+  .cartao strong { font-family: var(--fonte-titulo); font-size: 1.7rem; font-weight: 600; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .detalhe .cartao strong { font-size: 1.45rem; }
+  .cartao .texto { display: grid; align-content: start; line-height: 1.45; }
+  .cartao .texto span + span { color: var(--texto-2); }
   .cartao.chinesas strong { color: var(--chinesa); }
-  .cartao img { width: 100%; height: 58px; }
-  .de-3 .cartao img { width: 92px; height: 46px; }
-  .mini { display: flex; align-items: flex-end; gap: 1.5px; height: 58px; border-bottom: 1px solid var(--contorno); }
-  .de-3 .mini { height: 42px; }
-  .mini i { flex: 1; min-height: 1px; background: var(--listra); border-radius: 1px 1px 0 0; }
-  .mini .agora { background: var(--texto); }
-  .chinesas .mini i { background: var(--chinesa-fraca); }
-  .chinesas .mini .agora { background: var(--chinesa); }
+  .cartao img { width: 104px; height: 52px; margin: -6px 0 0 8px; }
+  .detalhe .cartao img { width: 76px; height: 38px; margin-top: 0; }
 
   .lista { position: relative; height: 640px; }
   .lista button { position: absolute; left: 0; top: 0; width: 100%; height: 32px; min-height: 0; border: 0; padding: 0 4px; background: none; display: grid; grid-template-columns: 24px 22px minmax(96px, 146px) minmax(0, 1fr) 60px; gap: 9px; align-items: center; text-align: left; font-size: 14px; transition: transform .25s ease-out, opacity .2s; }
@@ -200,7 +184,7 @@
 
   /* Views as tabs: each has its own box, and the open one joins the content below */
   .formas { display: flex; align-items: flex-end; gap: 6px; margin: -10px 0 8px; box-shadow: inset 0 -1px var(--contorno); }
-  .formas button { min-height: 40px; padding: 0 18px; border: 1px solid var(--borda); border-bottom-color: var(--contorno); border-radius: 4px 4px 0 0; background-color: var(--fundo); color: var(--texto-2); font-weight: 500; }
+  .formas button { white-space: nowrap; min-height: 40px; padding: 0 18px; border: 1px solid var(--borda); border-bottom-color: var(--contorno); border-radius: 4px 4px 0 0; background-color: var(--fundo); color: var(--texto-2); font-weight: 500; }
   .formas button:hover { color: var(--texto); background-color: var(--passar); }
   .formas [aria-pressed=true], .formas [aria-pressed=true]:hover { color: var(--texto); font-weight: 600; background-color: var(--superficie); border-color: var(--contorno) var(--contorno) var(--superficie); box-shadow: inset 0 3px var(--destaque); }
 
@@ -216,6 +200,15 @@
   .colunas i { width: 100%; border-radius: 2px 2px 0 0; opacity: .5; }
   .colunas .agora i, .colunas button:hover i { opacity: 1; }
   .colunas .vazio i { height: 100%; opacity: 1; background: repeating-linear-gradient(135deg, var(--superficie) 0 4px, var(--listra) 4px 5px); }
+  /* The numbers stay on one line above every column, tied to theirs by a thin stem, so they never lie on a neighbour */
+  .com-numero { padding-top: 24px; }
+  .com-numero button { position: relative; flex-direction: column; align-items: center; justify-content: flex-end; }
+  .com-numero button:has(span)::before { content: ""; flex: 1; width: 1px; background: var(--contorno); }
+  .com-numero span { position: absolute; left: 0; right: 0; bottom: 100%; display: flex; justify-content: center; white-space: nowrap; font-size: 13px; line-height: 18px; color: var(--texto-2); font-variant-numeric: tabular-nums; }
+  .com-numero .fim { justify-content: flex-end; }
+  .com-numero .inicio { justify-content: flex-start; }
+  .com-numero .agora span { color: var(--texto); font-weight: 600; }
+  .com-numero i { flex: none; }
   .eixo { display: flex; justify-content: space-between; font-size: 13px; color: var(--texto-2); }
 
   .grade { display: grid; grid-template-rows: 20px; grid-auto-rows: 29px; gap: 2px; align-items: stretch; height: 640px; align-content: start; font-size: 13px; }
@@ -287,6 +280,29 @@
   .plano .carros, .plano .gente { width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; border: 2px solid var(--destaque); }
   .plano .gente { background: var(--superficie); }
 
+  /* Cities: the search, the map of dots and who leads the most */
+  .busca { position: relative; max-width: 320px; margin-bottom: 16px; }
+  .busca input { width: 100%; min-height: 44px; margin: 0; padding: 0 38px 0 14px; border: 1.5px solid var(--contorno); border-radius: 4px; background: var(--superficie); color: var(--texto); font: inherit; font-weight: 600; text-overflow: ellipsis; }
+  .busca input::placeholder { color: var(--texto-2); font-weight: 400; }
+  .busca::before, .busca::after { content: ""; position: absolute; pointer-events: none; color: var(--texto); }   /* the magnifying glass */
+  .busca::before { right: 18px; top: 13px; width: 12px; height: 12px; border: 2px solid currentColor; border-radius: 50%; }
+  .busca::after { right: 13px; top: 27px; width: 8px; height: 2px; background: currentColor; transform: rotate(45deg); }
+  .busca ul { position: absolute; z-index: 3; left: 0; right: 0; top: calc(100% + 4px); list-style: none; margin: 0; padding: 4px; background: var(--superficie); border: 1px solid var(--contorno); border-radius: 4px; box-shadow: 0 6px 18px rgb(0 0 0 / .16); }
+  .busca li { padding: 7px 10px; border-radius: 3px; cursor: pointer; }
+  .busca li:hover, .busca [aria-selected=true] { background: var(--passar); }
+  .busca .nenhuma { color: var(--texto-2); font-size: 14px; cursor: default; }
+  .ir-cidade { display: none; margin: 8px 0 0; text-align: left; }
+  .cidades .lugar { margin: 14px 0 6px; }
+  .pontos { display: block; width: 100%; height: auto; max-height: 420px; touch-action: manipulation; }
+  .pontos path { fill: var(--fundo); stroke: var(--contorno); stroke-width: .6; vector-effect: non-scaling-stroke; }
+  .pontos path:hover { fill: var(--passar); }
+  .pontos .longe { opacity: .35; }
+  .pontos circle { stroke: var(--superficie); stroke-width: 1; vector-effect: non-scaling-stroke; pointer-events: none; }
+  .pontos .fraco { opacity: .22; }
+  .pontos .anel { fill: none; stroke: var(--texto); stroke-width: 2; }
+  .cidades .chave-mapa { min-height: 62px; }
+  .cidades .lideres { min-height: 232px; }   /* eight models */
+
   #x-dica { position: fixed; z-index: 5; pointer-events: none; background: light-dark(#1b1f27, #e6e8ec); color: light-dark(#fff, #17191d); font-size: 13px; line-height: 1.4; padding: 7px 10px; border-radius: 6px; max-width: 280px; white-space: pre-line; }
   .como { margin-top: 16px; font-size: 14px; }
   .como summary { width: fit-content; padding: 8px 0; font-weight: 600; cursor: pointer; }
@@ -296,7 +312,9 @@
   .rodape-painel { padding-top: 8px; }
 
   @media (max-width: 1250px) {
-    .cartoes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .detalhe .cartoes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .detalhe .cartao img { display: none; }
+    .formas button { padding: 0 10px; }
   }
   @media (max-width: 1100px) {
     .tempo { grid-template-columns: auto minmax(0, 1fr); }
@@ -307,6 +325,7 @@
     .niveis { gap: 0 20px; }
     .niveis .nota { flex: 1 1 60%; margin: 6px 0; }
     .colunas-painel { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .ir-cidade { display: block; }
     .aba { gap: 12px; }
     section, .tempo { padding: 12px; }
     .lista button { grid-template-columns: 20px 22px minmax(84px, 108px) minmax(0, 1fr) 50px; gap: 7px; }
@@ -327,13 +346,10 @@
     .passador .escolha::after { right: 12px; }
     #x-tocar { justify-self: stretch; }
     .lugar { grid-template-columns: 96px minmax(0, 1fr); width: 100%; }
-    .filtros { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-    .cartoes, .cartoes.de-3 { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
-    .cartoes .cartao { grid-template: auto minmax(0, 1fr) 40px / minmax(0, 1fr); row-gap: 4px; padding: 10px; }
-    .cartoes .mini { height: 36px; }
-    .cartoes .cartao img { width: 80px; height: 40px; }
-    .cartao strong { font-size: 1.25rem; }
-    .de-3 .soma { grid-column: 1 / -1; }
+    .filtros, .busca { max-width: none; }
+    .cartoes, .detalhe .cartoes { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin: 12px 0; }
+    .cartao.lider { grid-column: 1 / -1; order: -1; }
+    .detalhe .cartao img { display: block; }
     .voltar { position: static; align-self: start; margin-top: 10px; }
     .chave-mapa .estados { grid-template-columns: minmax(0, 1fr); }
     .chave-mapa { min-height: 0; }
@@ -346,7 +362,7 @@
     .lideres.com-pontos button { grid-template-columns: 22px 104px 18px minmax(0, 1fr); gap: 7px; height: auto; min-height: 30px; padding: 4px 2px; }
     .lideres.com-barras button { grid-template-columns: 22px 104px minmax(0, 1fr); }
     .formas { margin-top: 0; gap: 4px; }
-    .formas button { padding: 0 10px; flex: auto; font-size: 15px; }
+    .formas button { padding: 0 6px; flex: auto; font-size: 14px; }
     .grade { grid-template-columns: 84px repeat(23, minmax(0, 1fr)); gap: 2px 1px; }
     .fatias-tempo { grid-template-columns: minmax(0, 1fr) 140px; column-gap: 6px; }
     .plano-linhas { margin-left: 30px; }

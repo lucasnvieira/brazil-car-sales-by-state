@@ -138,11 +138,11 @@
         <div class="abas">
           <div class="card"><p class="mono">Brasil</p><p>Mapa com a marca que lidera cada estado, os 3 mais vendidos do país ou do estado escolhido e quantos estados cada modelo lidera.</p></div>
           <div class="card"><p class="mono">Regiões</p><p>Fatia de cada região mês a mês, carros por 100 mil habitantes e os 3 mais vendidos de cada uma.</p></div>
-          <div class="card"><p class="mono">Estados</p><p>Soma do top 20, modelo líder, marcas chinesas e maior alta. Abaixo, o top 20, a evolução do top 3 e o histórico.</p></div>
+          <div class="card"><p class="mono">Estados</p><p>Soma do top 20, modelo líder e marcas chinesas. Abaixo, o top 20 e, mês a mês, a evolução do top 3, os indicadores e o histórico.</p></div>
           <div class="card"><p class="mono">Capitais</p><p>Fatia de cada capital nos carros e na população do estado, com os indicadores e o top 20 da capital escolhida.</p></div>
-          <div class="card"><p class="mono">Cidades</p><p>Indicadores e top 20 de cada uma das 100 maiores cidades, e quantas cada modelo lidera.</p></div>
+          <div class="card"><p class="mono">Cidades</p><p>Mapa das 100 maiores cidades com a marca que lidera cada uma, busca por nome e o top 20 da cidade escolhida.</p></div>
         </div>
-        <p>Cada indicador é calculado uma única vez, na base, com nome, fórmula e teste. Os cartões do dashboard, a documentação e um <a href="base/indicadores.csv" download>arquivo CSV</a> leem o mesmo número. O botão "Copiar para um agente de IA" leva os números da aba com as definições e os limites, para a análise do agente partir da mesma conta.</p>
+        <p>Cada indicador é calculado uma única vez, na base, com nome, fórmula e teste. Os cartões do dashboard, a documentação e um <a href="base/indicadores.csv" download>arquivo CSV</a> leem o mesmo número.</p>
         <h3>No Tableau Public</h3>
         <p>São cinco abas em português, cinco em inglês e uma aba Context (só em inglês). Os botões EN | PT-BR trocam de idioma. Todas seguem os mesmos controles de ano e mês.</p>
         <div class="abas">
@@ -214,7 +214,7 @@
               <tr><td>Logos nunca recoloridas</td><td>A logo funciona como rótulo e precisa ser reconhecida. Quando o fundo tem a mesma cor, entra só um contorno branco.</td></tr>
               <tr><td>Mapa geográfico real, com discos e linhas para os estados pequenos</td><td>O leitor acha o próprio estado pela forma. A grade de quadrados foi testada e perdia a forma do Brasil.</td></tr>
               <tr><td>Miniaturas laterais dos carros, todas em cinza metálico</td><td>A cor do carro não carrega dado. Uma cor só evita sugerir diferenças.</td></tr>
-              <tr><td>Cidades em uma lista por estado, não em um mapa</td><td>As 29 cidades de São Paulo ficariam umas sobre as outras. Na lista, o nome de cada uma está sempre à vista.</td></tr>
+              <tr><td>Cidades: lista por estado no Tableau; mapa com busca neste relatório</td><td>Em um mapa do país, as 29 cidades de São Paulo ficam umas sobre as outras. No Tableau, a lista deixa todos os nomes à vista. Aqui, o filtro de estado aproxima o mapa, e a busca leva a qualquer cidade pelo nome.</td></tr>
               <tr><td>Número mínimo com sinal de + nas regiões</td><td>A soma dos estados não é exata para todos os modelos. Esconder isso daria uma precisão que o dado não tem.</td></tr>
               <tr><td>Dicas (tooltips) só com o que não está escrito</td><td>A logo mostra o nome da marca; a miniatura, o nome do modelo. Repetir modelo e unidades poluía.</td></tr>
               <tr><td>Variações com ▲▼ e texto escuro, sem vermelho e verde</td><td>Vermelho e verde colidem com as cores da Fiat e da Toyota.</td></tr>

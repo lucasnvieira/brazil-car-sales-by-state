@@ -31,6 +31,12 @@ models:
         data_type: date
         description: 'First month collected for the place. States may go further back than cities.'
         data_tests: [not_null]
+      - name: longitude
+        data_type: double
+        description: 'Center of the municipality (IBGE); empty for the country and the states.'
+      - name: latitude
+        data_type: double
+        description: 'Center of the municipality (IBGE); empty for the country and the states.'
   - name: dim_modelo
     description: 'Models that appeared in at least one list.'
     columns:
@@ -150,18 +156,9 @@ models:
             card:
               pt: ['Marcas chinesas', 'Emplacamentos dos modelos de marcas chinesas que estão na lista, divididos pela soma do top 20.']
               en: ['Chinese brands', 'Cars registered of the listed models from Chinese brands divided by the sum of the top 20.']
-      - name: modelo_maior_alta
-        data_type: varchar
-        description: 'Model that gained the most places since the month before; empty when none did or there is no month before.'
-      - name: maior_alta
-        data_type: integer
-        description: 'Places gained by modelo_maior_alta. Only models in both lists count; on a tie, the one better placed now.'
-        config:
-          meta:
-            aggregation: none
-            card:
-              pt: ['Maior alta no ranking', 'Posições ganhas desde o mês anterior, entre os modelos que estavam nas duas listas. Quem acabou de entrar não conta. No empate, vale o mais bem colocado.']
-              en: ['Biggest climb', 'Places gained since the month before, among the models in both lists. A model that has just come in does not count. On a tie, the one better placed now.']
+      - name: lider_empatado
+        data_type: boolean
+        description: 'The second place has as many registrations as the first. The leader is then the one Fenabrave lists first.'
   - name: fct_modelo_brasil
     description: 'Each model over the 27 states, against the national list.'
     columns:
