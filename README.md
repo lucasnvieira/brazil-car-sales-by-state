@@ -108,7 +108,7 @@ Em domínio público ou CC0, sem exigência de crédito: [ATTO 2](https://common
 
 ## Licença
 
-Código sob a licença MIT. Dados das fontes citadas.
+Código sob a licença MIT. Dados das fontes citadas. As miniaturas dos carros seguem a licença da foto de origem, indicada na tabela acima (CC BY ou CC BY-SA), e não a MIT.
 
 ## Uso de IA
 

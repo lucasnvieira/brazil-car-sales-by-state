@@ -233,6 +233,7 @@ def test_numeros_do_texto_sobre_a_base():
 
 def test_documentacao_da_base_tem_todas_as_tabelas_e_nenhum_caminho_local():
     pagina = (APP / "base" / "index.html").read_text(encoding="utf-8")
+    assert '"send_anonymous_usage_stats":false' in pagina   # a página do dbt traz um medidor de visitas: fica desligado
     for sql in (RAIZ / "dbt" / "models").rglob("*.sql"):
         assert f'"model.fenabrave.{sql.stem}"' in pagina, f"{sql.stem}: run python analysis/export_docs.py"
     assert not re.search(r"/(home|tmp|mnt|Users|root)/|[A-Z]:\\\\Users", pagina)
