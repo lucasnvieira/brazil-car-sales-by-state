@@ -49,6 +49,12 @@ CODE_ERRORS = {
     "capital against the month instead of the year": (
         GOLD + "fct_capital_ano.sql", "LEFT JOIN {{ ref('stg_acumulados') }} e ON e.local_id = c.uf AND e.ate_mes = c.ate_mes",
         "LEFT JOIN {{ ref('stg_totais') }} e ON e.local_id = c.uf AND e.mes = c.ate_mes", "assert_capital_cabe_no_estado"),
+    "change in one year against the month before": (
+        GOLD + "fct_local_mes.sql", "c.mes - INTERVAL 1 YEAR", "c.mes - INTERVAL 1 MONTH", "assert_indicadores_batem_com_a_lista"),
+    "Chinese share of the official total": (
+        GOLD + "fct_local_mes.sql", "coalesce(n.soma, 0) / c.soma_lista", "coalesce(n.soma, 0) / t.total", "assert_indicadores_batem_com_a_lista"),
+    "smallest climb instead of the biggest": (
+        GOLD + "fct_local_mes.sql", "a.posicao - r.posicao DESC", "a.posicao - r.posicao", "assert_indicadores_batem_com_a_lista"),
 }
 
 
@@ -178,7 +184,7 @@ def write_bronze(folder, months=MONTHS):
     by_region = truth.groupby(["mes", "regiao"]).n.sum()
     (by_region / by_region.groupby("mes").transform("sum") * 100).round(2).rename("participacao").reset_index().to_csv(
         folder / "regioes.csv", index=False)
-    pd.DataFrame({"modelo": models, "montadora": "Marca", "chinesa": False}).to_csv(folder / "modelos.csv", index=False)
+    pd.DataFrame({"modelo": models, "montadora": "Marca", "chinesa": [k % 3 == 0 for k in range(len(models))]}).to_csv(folder / "modelos.csv", index=False)
     places = [("BR", "pais", None, "Brasil", None, False, None)] + [(u, "estado", u, u, REGION[u], False, 1000000) for u in UFS]
     places += [("SP-Santos", "cidade", "SP", "Santos", "Sudeste", True, 400000), ("SP-Pequena", "cidade", "SP", "Pequena", "Sudeste", False, 9000),
                ("SP-Vazia", "cidade", "SP", "Vazia", "Sudeste", False, 900)]

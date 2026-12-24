@@ -78,7 +78,9 @@ models:
         description: 'Registrations of the 20th model: the most a model outside the list could have.'
         config: {meta: {aggregation: none}}
   - name: fct_local_mes
-    description: 'Leader, sum of the list and official total by month and place.'
+    description: >-
+      Leader, sum of the list and indicators by month and place. Every indicator uses only the 20 models of the list, because
+      Fenabrave publishes nothing else for most months. meta.card holds the name and the explanation shown to readers.
     columns:
       - name: mes
         data_type: date
@@ -107,7 +109,12 @@ models:
       - name: soma_lista
         data_type: integer
         description: 'Sum of the listed models, not the total of the place.'
-        config: {meta: {aggregation: sum_is_a_floor}}
+        config:
+          meta:
+            aggregation: sum_is_a_floor
+            card:
+              pt: ['Soma dos 20 mais vendidos', 'Emplacamentos dos 20 modelos da lista, somados. É menor que o total do lugar, que a Fenabrave só publica para os meses mais recentes.']
+              en: ['Sum of the top 20', 'Cars registered of the 20 listed models, added up. It is below the total of the place, which Fenabrave only publishes for the latest months.']
       - name: total_oficial
         data_type: integer
         description: 'All registrations in the place; empty when Fenabrave does not publish that month.'
@@ -116,6 +123,45 @@ models:
         data_type: decimal(9,6)
         description: 'soma_lista / total_oficial.'
         config: {meta: {aggregation: ratio_recalculate}}
+      - name: variacao_ano
+        data_type: decimal(9,6)
+        description: 'soma_lista / soma_lista of the same month one year before, minus 1; empty in the first year of data.'
+        config:
+          meta:
+            aggregation: ratio_recalculate
+            card:
+              pt: ['Variação em um ano', 'Soma dos 20 no mês, comparada com a do mesmo mês do ano anterior. Os 20 modelos podem não ser os mesmos.']
+              en: ['Change in one year', 'Sum of the top 20 in the month against the same month one year before. The 20 models may not be the same.']
+      - name: fatia_lider
+        data_type: decimal(9,6)
+        description: 'emplacamentos_lider / soma_lista.'
+        config:
+          meta:
+            aggregation: ratio_recalculate
+            card:
+              pt: ['Modelo líder', 'Emplacamentos do primeiro colocado divididos pela soma dos 20.']
+              en: ['Best seller', 'Cars registered of the model in first place divided by the sum of the top 20.']
+      - name: fatia_chinesas
+        data_type: decimal(9,6)
+        description: 'Cars of the Chinese brands in the list / soma_lista.'
+        config:
+          meta:
+            aggregation: ratio_recalculate
+            card:
+              pt: ['Marcas chinesas', 'Emplacamentos dos modelos de marcas chinesas que estão na lista, divididos pela soma dos 20.']
+              en: ['Chinese brands', 'Cars registered of the listed models from Chinese brands divided by the sum of the top 20.']
+      - name: modelo_maior_alta
+        data_type: varchar
+        description: 'Model that gained the most places since the month before; empty when none did or there is no month before.'
+      - name: maior_alta
+        data_type: integer
+        description: 'Places gained by modelo_maior_alta. Only models in both lists count; on a tie, the one better placed now.'
+        config:
+          meta:
+            aggregation: none
+            card:
+              pt: ['Maior alta no ranking', 'Posições ganhas desde o mês anterior, entre os modelos que estavam nas duas listas. Quem acabou de entrar não conta. No empate, vale o mais bem colocado.']
+              en: ['Biggest climb', 'Places gained since the month before, among the models in both lists. A model that has just come in does not count. On a tie, the one better placed now.']
   - name: fct_modelo_brasil
     description: 'Each model over the 27 states, against the national list.'
     columns:

@@ -20,7 +20,8 @@ site da Fenabrave ──> coletor ──> dbt + DuckDB ──> relatório e dash
 ```
 
 1. **Coleta.** [`reference/locais.csv`](reference/locais.csv) diz quais lugares acompanhar e desde quando. O coletor compara essa tabela com o que já tem, pergunta ao site só o que falta e guarda cada resposta como ela veio, em SQLite. Pode ser interrompido: a próxima execução continua de onde parou.
-2. **Base.** Os arquivos da camada bronze são refeitos a partir das respostas guardadas, sem voltar ao site. O dbt monta 8 tabelas na camada gold, com 47 testes. Fora do top 20 é "sem dado", nunca zero. A [documentação da base](https://lucasnvieira.github.io/brazil-car-sales-by-state/base/) mostra cada coluna, os testes e a linhagem.
+2. **Base.** Os arquivos da camada bronze são refeitos a partir das respostas guardadas, sem voltar ao site. O dbt monta 8 tabelas na camada gold, com 48 testes. Fora do top 20 é "sem dado", nunca zero. A [documentação da base](https://lucasnvieira.github.io/brazil-car-sales-by-state/base/) mostra cada coluna, os testes e a linhagem.
+   Os indicadores do dashboard (soma dos 20, variação em um ano, fatia do líder e das marcas chinesas, maior alta) são calculados só ali; o nome e a explicação que o leitor vê também saem dessa definição.
 3. **Site.** Dois scripts leem a camada gold e gravam os arquivos do relatório e do dashboard, que são HTML, CSS e JavaScript puros, sem servidor e sem biblioteca de gráficos.
 
 ```bash
@@ -59,8 +60,9 @@ analysis/            scripts que levam a camada gold para o site
 app/                 relatório publicado no GitHub Pages
   en/                versão em inglês
   explorar/          dashboard que abre dentro do relatório
-  base/              documentação das tabelas, gerada pelo dbt
+  base/              documentação das tabelas, gerada pelo dbt, e indicadores.csv
   corrida.js         animação "Quem domina o Brasil?" (só no computador; no celular vira tabela)
+AGENTS.md            como um agente de IA consulta a base sem errar a conta
 tests/               testes do coletor, da base, dos arquivos publicados e da navegação
 data/                respostas do site e base local (fora do repositório)
 .github/workflows/   testes e publicação no GitHub Pages
@@ -132,7 +134,7 @@ A bilingual report with its own dashboard, and a Tableau dashboard, built on pub
 
 Figures are registrations, including direct and fleet sales, not only retail. Fenabrave publishes only the top 20 models of each state and city.
 
-**How it works.** `reference/locais.csv` declares which places to follow and since when. The collector (`collect/`) asks Fenabrave's site only for what is missing and keeps every answer as it came; the base is rebuilt from those answers in dbt and DuckDB (`dbt/`, 8 gold tables, 47 tests, [documented here](https://lucasnvieira.github.io/brazil-car-sales-by-state/base/)), and two scripts (`analysis/`) write the files that the static report and dashboard read. One command runs the whole monthly update and stops at the first number that does not add up:
+**How it works.** `reference/locais.csv` declares which places to follow and since when. The collector (`collect/`) asks Fenabrave's site only for what is missing and keeps every answer as it came; the base is rebuilt from those answers in dbt and DuckDB (`dbt/`, 8 gold tables, 48 tests, [documented here](https://lucasnvieira.github.io/brazil-car-sales-by-state/base/)), and two scripts (`analysis/`) write the files that the static report and dashboard read. One command runs the whole monthly update and stops at the first number that does not add up:
 
 ```bash
 pip install -r requirements-dev.txt
@@ -141,7 +143,7 @@ python collect/fenabrave.py since 2024-01 --scope states      # more years (the 
 python collect/fenabrave.py add-cities --uf SP --min-population 200000   # more cities, from the 2022 census
 ```
 
-The first run starts from nothing and takes a little over an hour, one question at a time, with a pause; a new month takes about 5 minutes. Fixed rules live in code with tests (collection, checks against the monthly PDF bulletin, revisions, report sentences against the numbers, a walk through the dashboard in a real browser). Judgment is kept for scope, modeling, charts and interpretation.
+The first run starts from nothing and takes a little over an hour, one question at a time, with a pause; a new month takes about 5 minutes. Fixed rules live in code with tests (collection, checks against the monthly PDF bulletin, revisions, report sentences against the numbers, a walk through the dashboard in a real browser). Judgment is kept for scope, modeling, charts and interpretation. The indicators on the dashboard are defined once, in `dbt/models/gold/gold.yml`; [`AGENTS.md`](AGENTS.md) tells an AI agent how to query the base.
 
 **Data sources:** Fenabrave (best sellers by state and city, regional data, monthly registration report) and IBGE (2022 census population, state boundaries). The data belongs to the sources; brand logos belong to the brands and appear for educational purposes; state flags come from Wikimedia Commons (public domain) and the flag of Brazil from flag-icons (MIT license). Code under the MIT license.
 

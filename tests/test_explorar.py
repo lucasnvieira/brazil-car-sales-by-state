@@ -1,4 +1,5 @@
 """Coerência do dashboard: dados.json e cidades.json, entre si, com o data.js do relatório e com as imagens que ele pede."""
+import csv
 import gzip
 import json
 import re
@@ -59,6 +60,62 @@ def test_cidades_sem_repeticao_e_com_as_27_capitais():
     assert sorted(c["uf"] for c in CIDADES if c["capital"]) == sorted(ESTADOS)
 
 
+# ---------- indicadores ----------
+
+@pytest.mark.parametrize("lugar", LUGARES, ids=lambda e: e.get("id") or e["uf"])
+def test_indicadores_refeitos_a_partir_das_listas(lugar):
+    # O dbt calcula uma vez e o dashboard só mostra. Aqui, a mesma conta sai das listas que o leitor vê ao lado do cartão.
+    ind = lugar["ind"]
+    somas = [sum(lista(lugar, k).values()) for k in MESES]
+    for k in MESES:
+        l, onde = lista(lugar, k), (lugar["nome"], P["meses"][k])
+        assert (ind["soma"][k] or 0) == somas[k], onde
+        if not l:
+            assert ind["lider"][k] is ind["chinesas"][k] is None, onde
+            continue
+        assert ind["lider"][k] == pytest.approx(max(l.values()) / somas[k] * 100, abs=0.051), onde
+        assert ind["chinesas"][k] == pytest.approx(sum(n for m, n in l.items() if P["modelos"][m][2]) / somas[k] * 100, abs=0.051), onde
+        if k < 12 or not somas[k - 12]:
+            assert ind["ano"][k] is None, onde
+        else:
+            assert P["meses"][k][5:] == P["meses"][k - 12][5:]
+            assert ind["ano"][k] == pytest.approx((somas[k] / somas[k - 12] - 1) * 100, abs=0.051), onde
+        if "alta" in ind:
+            antes = list(lista(lugar, k - 1)) if k else []
+            subidas = {m: antes.index(m) - p for p, m in enumerate(l) if m in antes and antes.index(m) > p}
+            esperado = max(subidas, key=subidas.get) if subidas else None   # no empate, o primeiro da lista
+            assert ind["alta"][k] == ([esperado, subidas[esperado]] if subidas else None), onde
+        total = lugar.get("totais", {}).get(str(k))
+        assert total is None or somas[k] <= total, onde
+
+
+def test_indicadores_iguais_aos_do_tableau_publicado():
+    # Lidos no painel do Tableau Public em 24/12/2026. A folga cobre as revisões de um ou dois carros que a Fenabrave faz.
+    k = P["meses"].index("2026-11")
+    sp, bh = ESTADOS["SP"]["ind"], next(c for c in CIDADES if c["id"] == "MG-Belo Horizonte")["ind"]
+    assert (sp["soma"][k], sp["ano"][k], sp["lider"][k], sp["chinesas"][k]) == pytest.approx((28989, 9.3, 10.3, 25.3), rel=0.002, abs=0.1)
+    assert (P["modelos"][sp["alta"][k][0]][0], sp["alta"][k][1]) == ("ATTO 2", 12)
+    assert bh["soma"][k] == pytest.approx(41809, rel=0.002)
+
+
+def test_todo_cartao_tem_nome_e_explicacao_nas_duas_linguas():
+    js = (PASTA / "painel.js").read_text(encoding="utf-8")
+    usados = set(re.findall(r'^  \w+: \["(\w+)", \(', js, re.M)) | set(re.findall(r'definicao\("(\w+)"\)', js))
+    assert usados == set(P["indicadores"])
+    for textos in P["indicadores"].values():
+        assert sorted(textos) == ["en", "pt"] and all(len(t) == 2 and all(t) for t in textos.values())
+
+
+def test_csv_dos_indicadores_igual_ao_dashboard():
+    with (APP / "base" / "indicadores.csv").open(encoding="utf-8", newline="") as f:
+        linhas = {(l["local_id"], l["mes"]): l for l in csv.DictReader(f)}
+    assert len(linhas) == len(LUGARES) * len(P["meses"])
+    for e in LUGARES:
+        for k, mes in enumerate(P["meses"]):
+            linha = linhas[e.get("id") or e["uf"], mes]
+            assert (int(linha["soma_lista"]) if linha["soma_lista"] else None) == e["ind"]["soma"][k], (e["nome"], mes)
+
+
 # ---------- regiões ----------
 
 def test_regioes_somam_o_pais():
@@ -67,7 +124,7 @@ def test_regioes_somam_o_pais():
     for k in MESES:
         assert sum(r["fatias"][k] for r in P["regioes"]) == pytest.approx(100, abs=0.06), P["meses"][k]
         # o boletim traz a fatia com duas casas, então a soma pode errar por 0,005% do país em cada região
-        assert sum(r["totais"][k] for r in P["regioes"]) == pytest.approx(P["brasil"]["totais"][k], rel=0.00026), P["meses"][k]
+        assert sum(r["totais"][k] for r in P["regioes"]) == pytest.approx(P["brasil"]["totais"][str(k)], rel=0.00026), P["meses"][k]
 
 
 @pytest.mark.parametrize("regiao", P["regioes"], ids=lambda r: r["nome"])
@@ -99,7 +156,8 @@ def test_capitais_iguais_as_do_relatorio():
     assert fatias == {c["uf"]: (c["reg"], c["pop"]) for c in D["capitals"]}
     for c in CIDADES:
         for ano, (ate, fatia) in c.get("anos", {}).items():
-            assert ate in P["meses"] and ate.startswith(ano) and 0 < fatia < 100, c["id"]
+            # o título da aba diz que, em toda capital, a fatia dos carros supera a da população
+            assert ate in P["meses"] and ate.startswith(ano) and c["pop"] < fatia < 100, c["id"]
 
 
 # ---------- imagens ----------
