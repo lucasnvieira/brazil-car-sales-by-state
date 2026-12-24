@@ -19,7 +19,7 @@ const T = EN ? {
   barrasNota: (varios) => `${varios[0].toUpperCase()}${varios.slice(1)} led by Chinese brands in each month. Click a bar to change the month.`,
   barra: (m, n, de, varios) => `${m}\n${n} of ${de} ${varios} led by Chinese brands`,
   ajuda: {
-    brasil: "Click a state to see its top 3, or a model to see where it ranks.", regioes: "Click a region to highlight it.",
+    brasil: "Click a state or a model.", regioes: "Click a region to highlight it.",
     estados: "Click a card or a model to highlight it.", capitais: "Click a capital to see its top 20.", cidades: "The 100 largest cities in the country (2022 census).",
   },
   onde: "Place", escolher: (um) => `Choose a ${um}`, estado: "State", cidade: "City", capital: "Capital",
@@ -76,7 +76,7 @@ const T = EN ? {
   barrasNota: (varios) => `${varios[0].toUpperCase()}${varios.slice(1)} ${varios === "estados" ? "liderados" : "lideradas"} por marcas chinesas em cada mês. Clique em uma barra para mudar o mês.`,
   barra: (m, n, de, varios) => `${m}\n${n} de ${de} ${varios} ${varios === "estados" ? "liderados" : "lideradas"} por marcas chinesas`,
   ajuda: {
-    brasil: "Clique em um estado para ver o top 3 dele, ou em um modelo para ver onde ele está.", regioes: "Clique em uma região para destacá-la.",
+    brasil: "Clique em um estado ou em um modelo.", regioes: "Clique em uma região para destacá-la.",
     estados: "Clique em um cartão ou em um modelo para destacar.", capitais: "Clique em uma capital para ver os 20 mais vendidos dela.", cidades: "As 100 maiores cidades do país (Censo 2022).",
   },
   onde: "Lugar", escolher: (um) => `Escolher ${um === "estado" ? "um" : "uma"} ${um}`, estado: "Estado", cidade: "Cidade", capital: "Capital",
@@ -89,7 +89,7 @@ const T = EN ? {
   lideraEstados: "Em quantos estados cada modelo lidera", lideraEstadosNota: "Cada ponto é um estado. Clique em um modelo para vê-lo no mapa.",
   lideraCidades: "Em quantas das 100 cidades cada modelo lidera", lideraCidadesNota: (m) => `Em ${m}. Clique em um modelo para ver onde ele lidera.`,
   umaCada: "Com uma cidade cada", ondeLidera: (c, n) => `Onde o ${c} lidera: ${n} ${n === 1 ? "cidade" : "cidades"}`,
-  unidades: (n) => `${n} emplacamentos`, dosVinte: (p) => `${p} da soma dos 20`,
+  unidades: (n) => `${n} emplacamentos`, dosVinte: (p) => `${p} do top 20`,
   fatias: "Fatia de cada região nos emplacamentos do Brasil",
   fatiasNota: (n, de) => `O Sudeste ficou com mais da metade em ${n === de ? `todos os ${de}` : `${n} dos ${de}`} meses. A linha vertical marca o mês escolhido; clique no gráfico para mudar.`,
   mil: "Carros emplacados no mês por 100 mil habitantes",
