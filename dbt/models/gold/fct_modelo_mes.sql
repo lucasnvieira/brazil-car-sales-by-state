@@ -10,7 +10,7 @@ SELECT
     CASE
         WHEN r.modelo IS NOT NULL THEN 'no_top20'
         WHEN c.situacao = 'completa' THEN 'fora_do_top20'
-        WHEN c.situacao = 'curta' THEN 'nao_listado'
+        WHEN c.situacao IN ('curta', 'vazia') THEN 'nao_listado'
         ELSE 'nao_coletado'
     END AS situacao,
     r.posicao,

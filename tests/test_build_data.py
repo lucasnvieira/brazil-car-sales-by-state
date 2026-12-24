@@ -1,8 +1,8 @@
-"""Testes de analysis/build_data.py com uma planilha sintética.
+"""Testes de analysis/build_data.py com uma base sintética.
 
 O script grava sempre em app/data.js ao lado dele. Por isso cada teste copia o script e o
 contorno dos estados para uma pasta temporária e roda a cópia, sem tocar no app/data.js real.
-Os números da planilha são inventados e pequenos, para que cada resultado esperado dê para
+Os números da base são inventados e pequenos, para que cada resultado esperado dê para
 conferir de cabeça.
 """
 import json
@@ -13,6 +13,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import duckdb
 import pandas as pd
 import pytest
 
@@ -60,12 +61,13 @@ CIDADE_TOP20 = [
     (2026, 2, "Campinas", "POLO", 50),
 ]
 
-CAPITAL_TOTAIS = [
-    # uf, capital, acumulado_ano, estado_jan_nov26, populacao_2022, pop_estado
+CIDADES = {c: f"{uf}-{c}" for uf, c in [("MG", "Belo Horizonte"), ("PR", "Curitiba"), ("SP", "Campinas"), ("SP", "São Paulo")]}
+
+CAPITAL_ANO = [
+    # uf, capital, carros da capital, carros do estado, população da capital, população do estado
     ("MG", "Belo Horizonte", 800, 1000, 2000, 20000),
     ("PR", "Curitiba", 300, 500, 1500, 10000),
     ("SP", "São Paulo", 333, 1000, 11000, 44000),
-    ("DF", "Brasília", 500, 500, 3000, 3000),
 ]
 
 BRASIL_TOP20 = [
@@ -80,32 +82,48 @@ ESTADO_TOTAIS = [
 ]
 
 
-def planilha(caminho, estado_top20=ESTADO_TOP20, cidade_top20=CIDADE_TOP20):
-    linhas = []
+def base(caminho, estado_top20=ESTADO_TOP20, cidade_top20=CIDADE_TOP20):
+    """As tabelas da camada gold que o script lê, só com as colunas de que ele precisa."""
+    listas, modelos = [], {}
     for ano, mes, uf, pos, montadora, modelo, n in estado_top20:
-        linhas.append(dict(ano=ano, mes=mes, uf=uf, posicao=pos, montadora=montadora, modelo=modelo,
-                           emplacamentos=n, chinesa="Sim" if montadora in CHINESAS else "Não", **COORD[uf]))
-    with pd.ExcelWriter(caminho) as w:
-        pd.DataFrame(linhas).to_excel(w, sheet_name="estado_top20", index=False)
-        pd.DataFrame(CAPITAL_TOTAIS, columns=["uf", "capital", "acumulado_ano", "estado_jan_nov26",
-                                              "populacao_2022", "pop_estado"]).to_excel(w, sheet_name="capital_totais", index=False)
-        pd.DataFrame(cidade_top20, columns=["ano", "mes", "cidade", "modelo", "emplacamentos"]).to_excel(
-            w, sheet_name="cidade_top20", index=False)
-        pd.DataFrame(BRASIL_TOP20, columns=["ano", "mes", "posicao", "modelo", "emplacamentos"]).to_excel(
-            w, sheet_name="brasil_top20", index=False)
-        pd.DataFrame(ESTADO_TOTAIS, columns=["uf", "estado", "mes_atual"]).to_excel(
-            w, sheet_name="estado_totais", index=False)
+        modelos[modelo] = montadora
+        listas.append((f"{ano}-{mes:02d}-01", uf, pos, modelo, n))
+    for i, (ano, mes, cidade, modelo, n) in enumerate(cidade_top20):
+        listas.append((f"{ano}-{mes:02d}-01", CIDADES[cidade], i, modelo, n))
+    for ano, mes, pos, modelo, n in BRASIL_TOP20:
+        listas.append((f"{ano}-{mes:02d}-01", "BR", pos, modelo, n))
+    gold = {
+        "fct_modelo_mes": pd.DataFrame([(*linha, "no_top20") for linha in listas] + [("2026-02-01", "MG", None, "KWID", None, "sem_dado")],
+                                       columns=["mes", "local_id", "posicao", "modelo", "emplacamentos", "situacao"]),
+        "dim_modelo": pd.DataFrame([(m, b, b in CHINESAS) for m, b in modelos.items()], columns=["modelo", "montadora", "chinesa"]),
+        "dim_local": pd.DataFrame([("BR", "pais", "Brasil", None)] + [(uf, "estado", nome, uf) for uf, nome, _ in ESTADO_TOTAIS]
+                                  + [(local, "cidade", nome, local[:2]) for nome, local in CIDADES.items()],
+                                  columns=["local_id", "nivel", "nome", "uf"]),
+        "fct_local_mes": pd.DataFrame([(mes, uf, n if mes == "2026-02-01" else n * 9) for mes in ("2026-01-01", "2026-02-01")
+                                       for uf, _, n in ESTADO_TOTAIS], columns=["mes", "local_id", "total_oficial"]),
+        "fct_capital_ano": pd.DataFrame(
+            [(ano, f"{uf}-{capital}", carros, no_estado, (carros if ano == 2026 else 1) / no_estado, pop / pop_estado) for ano in (2025, 2026)
+             for uf, capital, carros, no_estado, pop, pop_estado in CAPITAL_ANO],
+            columns=["ano", "local_id", "autos_capital", "autos_estado", "fatia_autos", "fatia_populacao"]),
+    }
+    with duckdb.connect(str(caminho)) as con:
+        for nome, tabela in gold.items():
+            con.register("tabela", tabela)
+            datas = " REPLACE (mes::DATE AS mes)" if "mes" in tabela else ""
+            con.execute(f"CREATE TABLE {nome} AS SELECT *{datas} FROM tabela")
 
 
 def rodar(pasta, **kw):
-    """Copia o script para pasta/analysis, roda com uma planilha sintética e devolve (dados, saída)."""
+    """Copia o script para pasta/analysis, roda com uma base sintética e devolve (dados, saída)."""
     (pasta / "analysis").mkdir()
     (pasta / "app").mkdir()
     shutil.copy(SCRIPT, pasta / "analysis" / "build_data.py")
     shutil.copy(GEOJSON, pasta / "analysis" / GEOJSON.name)
-    xlsx = pasta / "planilha.xlsx"
-    planilha(xlsx, **kw)
-    r = subprocess.run([sys.executable, str(pasta / "analysis" / "build_data.py"), str(xlsx)],
+    (pasta / "reference").mkdir()
+    pd.DataFrame([dict(uf=uf, **c) for uf, c in COORD.items()]).to_csv(pasta / "reference" / "logos_mapa.csv", index=False)
+    gold = pasta / "fenabrave.duckdb"
+    base(gold, **kw)
+    r = subprocess.run([sys.executable, str(pasta / "analysis" / "build_data.py"), str(gold)],
                        cwd=pasta, capture_output=True, text=True, timeout=120)
     assert r.returncode == 0, r.stderr
     texto = (pasta / "app" / "data.js").read_text(encoding="utf-8")
@@ -148,16 +166,16 @@ def test_meses_em_ordem_e_contagem_de_lideres(dados):
                              "Geely": 0, "Renault": 0, "Outras": 0}
 
 
-def test_capitais_sem_df_e_ordenadas_pela_diferenca(dados):
+def test_capitais_do_ano_mais_recente_ordenadas_pela_diferenca(dados):
     caps = dados["capitals"]
-    assert [c["uf"] for c in caps] == ["MG", "PR", "SP"]  # 70, 45 e 8,3 pontos; DF fica de fora
+    assert [c["uf"] for c in caps] == ["MG", "PR", "SP"]  # 70, 45 e 8,3 pontos
     mg, pr, sp = caps
     assert (mg["reg"], mg["pop"], mg["regAbs"], mg["stateAbs"]) == (80.0, 10.0, 800, 1000)
     assert (pr["reg"], pr["pop"]) == (60.0, 15.0)
     assert (sp["capital"], sp["reg"], sp["pop"]) == ("São Paulo", 33.3, 25.0)
 
 
-def test_frota_soma_so_2026_e_pega_os_mais_vendidos_do_estado(dados):
+def test_frota_soma_so_o_ano_mais_recente_e_pega_os_mais_vendidos_do_estado(dados):
     mg, pr = dados["fleet"]
     assert (mg["uf"], mg["capital"], mg["pop"]) == ("MG", "Belo Horizonte", 10.0)
     assert (pr["uf"], pr["capital"], pr["pop"]) == ("PR", "Curitiba", 15.0)
@@ -238,6 +256,6 @@ def test_corrida_ordem_fatias_e_fora_do_top20_nacional(dados):
 
 
 def test_nao_mexe_no_app_data_js_real(saida):
-    # o teste roda uma cópia; o data.js versionado continua com os 23 meses publicados
+    # o teste roda uma cópia; o data.js versionado continua com todos os meses publicados
     texto = (RAIZ / "app" / "data.js").read_text(encoding="utf-8")
     assert '"month": "2025-01"' in texto and '"month": "2026-11"' in texto

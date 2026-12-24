@@ -1,6 +1,6 @@
 models:
   - name: dim_local
-    description: 'Places: country, states and the 100 largest cities.'
+    description: 'Places followed: country, states and cities.'
     columns:
       - name: local_id
         data_type: varchar
@@ -27,6 +27,16 @@ models:
         data_type: integer
         description: 'Population in the 2022 census (IBGE); empty for the country.'
         config: {meta: {aggregation: sum_within_level}}
+      - name: desde
+        data_type: date
+        description: 'First month collected for the place. States may go further back than cities.'
+        data_tests: [not_null]
+      - name: longitude
+        data_type: double
+        description: 'Center of the municipality (IBGE); empty for the country and the states.'
+      - name: latitude
+        data_type: double
+        description: 'Center of the municipality (IBGE); empty for the country and the states.'
   - name: dim_modelo
     description: 'Models that appeared in at least one list.'
     columns:
@@ -59,7 +69,7 @@ models:
         data_tests: [not_null]
       - name: situacao
         data_type: varchar
-        description: 'no_top20, fora_do_top20 (unknown, at most teto), nao_listado (short list) or nao_coletado.'
+        description: 'no_top20, fora_do_top20 (unknown, at most teto), nao_listado (short or empty list) or nao_coletado.'
         data_tests: [not_null]
       - name: posicao
         data_type: integer
@@ -74,7 +84,9 @@ models:
         description: 'Registrations of the 20th model: the most a model outside the list could have.'
         config: {meta: {aggregation: none}}
   - name: fct_local_mes
-    description: 'Leader, sum of the list and official total by month and place.'
+    description: >-
+      Leader, sum of the list and indicators by month and place. Every indicator uses only the 20 models of the list, because
+      Fenabrave publishes nothing else for most months. meta.card holds the name and the explanation shown to readers.
     columns:
       - name: mes
         data_type: date
@@ -86,12 +98,13 @@ models:
         data_tests: [not_null]
       - name: situacao_lista
         data_type: varchar
-        description: 'completa (20 models), curta or nao_coletada.'
+        description: 'completa (20 models), curta, vazia (nobody registered a car) or nao_coletada.'
         data_tests: [not_null]
       - name: lider
         data_type: varchar
-        description: 'Model in first place.'
-        data_tests: [not_null]
+        description: 'Model in first place; empty when nobody registered a car in the month.'
+        data_tests:
+          - not_null: {config: {where: "situacao_lista <> 'vazia'"}}
       - name: montadora_lider
         data_type: varchar
         description: 'Brand in first place.'
@@ -102,7 +115,12 @@ models:
       - name: soma_lista
         data_type: integer
         description: 'Sum of the listed models, not the total of the place.'
-        config: {meta: {aggregation: sum_is_a_floor}}
+        config:
+          meta:
+            aggregation: sum_is_a_floor
+            card:
+              pt: ['Soma do top 20', 'Emplacamentos dos 20 modelos da lista, somados. É menor que o total do lugar, que a Fenabrave só publica para os meses mais recentes.']
+              en: ['Sum of the top 20', 'Cars registered of the 20 listed models, added up. It is below the total of the place, which Fenabrave only publishes for the latest months.']
       - name: total_oficial
         data_type: integer
         description: 'All registrations in the place; empty when Fenabrave does not publish that month.'
@@ -111,6 +129,36 @@ models:
         data_type: decimal(9,6)
         description: 'soma_lista / total_oficial.'
         config: {meta: {aggregation: ratio_recalculate}}
+      - name: variacao_ano
+        data_type: decimal(9,6)
+        description: 'soma_lista / soma_lista of the same month one year before, minus 1; empty in the first year of data.'
+        config:
+          meta:
+            aggregation: ratio_recalculate
+            card:
+              pt: ['Variação em um ano', 'Soma do top 20 no mês, comparada com a do mesmo mês do ano anterior. Os 20 modelos podem não ser os mesmos.']
+              en: ['Change in one year', 'Sum of the top 20 in the month against the same month one year before. The 20 models may not be the same.']
+      - name: fatia_lider
+        data_type: decimal(9,6)
+        description: 'emplacamentos_lider / soma_lista.'
+        config:
+          meta:
+            aggregation: ratio_recalculate
+            card:
+              pt: ['Modelo líder', 'Emplacamentos do primeiro colocado divididos pela soma do top 20.']
+              en: ['Best seller', 'Cars registered of the model in first place divided by the sum of the top 20.']
+      - name: fatia_chinesas
+        data_type: decimal(9,6)
+        description: 'Cars of the Chinese brands in the list / soma_lista.'
+        config:
+          meta:
+            aggregation: ratio_recalculate
+            card:
+              pt: ['Marcas chinesas', 'Emplacamentos dos modelos de marcas chinesas que estão na lista, divididos pela soma do top 20.']
+              en: ['Chinese brands', 'Cars registered of the listed models from Chinese brands divided by the sum of the top 20.']
+      - name: lider_empatado
+        data_type: boolean
+        description: 'The second place has as many registrations as the first. The leader is then the one Fenabrave lists first.'
   - name: fct_modelo_brasil
     description: 'Each model over the 27 states, against the national list.'
     columns:
@@ -138,3 +186,115 @@ models:
         data_type: integer
         description: 'Number in the national top 20; empty outside it.'
         config: {meta: {aggregation: sum_over_time}}
+  - name: fct_modelo_regiao
+    description: 'Each model by region. Fenabrave has no list by region, so each number comes with how sure it is.'
+    columns:
+      - name: mes
+        data_type: date
+        description: 'First day of the month.'
+        data_tests: [not_null]
+      - name: regiao
+        data_type: varchar
+        description: 'Region.'
+        data_tests: [not_null, {accepted_values: {arguments: {values: [Norte, Nordeste, Centro-Oeste, Sudeste, Sul]}}}]
+      - name: modelo
+        data_type: varchar
+        description: 'Model.'
+        data_tests: [not_null]
+      - name: posicao
+        data_type: integer
+        description: 'Position by the floor. It may change if the ceilings of the models below pass it.'
+        config: {meta: {aggregation: none}}
+      - name: minimo
+        data_type: integer
+        description: 'Floor: cars in the states that list the model, plus what the national number proves for the others.'
+        config: {meta: {aggregation: sum_is_a_floor}}
+      - name: maximo
+        data_type: integer
+        description: 'Ceiling: the most the model could have in the region.'
+        config: {meta: {aggregation: none}}
+      - name: exato
+        data_type: boolean
+        description: 'True when floor and ceiling are the same, so the number is exact.'
+      - name: estados_sem_dado
+        data_type: integer
+        description: 'States of the region that left the model out of their list.'
+        config: {meta: {aggregation: none}}
+  - name: fct_regiao_mes
+    description: 'Weight and leader of each region by month.'
+    columns:
+      - name: mes
+        data_type: date
+        description: 'First day of the month.'
+        data_tests: [not_null]
+      - name: regiao
+        data_type: varchar
+        description: 'Region.'
+        data_tests: [not_null]
+      - name: fatia_autos
+        data_type: decimal(6,4)
+        description: 'Share of the cars registered in the country, from the monthly bulletin.'
+        config: {meta: {aggregation: sum_within_month}}
+        data_tests: [not_null]
+      - name: fatia_populacao
+        data_type: decimal(9,6)
+        description: 'Share of the population of the country (2022 census).'
+        config: {meta: {aggregation: sum_within_month}}
+      - name: autos
+        data_type: integer
+        description: 'Cars registered: share times the national total, so off by up to 0.005% of the country.'
+        config: {meta: {aggregation: sum}}
+      - name: autos_por_100_mil
+        data_type: decimal(9,1)
+        description: 'Cars registered in the month per 100 thousand people.'
+        config: {meta: {aggregation: ratio_recalculate}}
+      - name: lider
+        data_type: varchar
+        description: 'Model with the highest floor.'
+        data_tests: [not_null]
+      - name: lider_minimo
+        data_type: integer
+        description: 'Floor of the leader.'
+        config: {meta: {aggregation: none}}
+      - name: lider_certo
+        data_type: boolean
+        description: 'True when no other model could have sold as much.'
+        data_tests: [not_null]
+      - name: rival
+        data_type: varchar
+        description: 'Model that could have passed the leader; empty when the leader is certain.'
+      - name: rival_maximo
+        data_type: integer
+        description: 'The most that model could have.'
+        config: {meta: {aggregation: none}}
+  - name: fct_capital_ano
+    description: 'Weight of each capital in its state, by year: cars against people.'
+    columns:
+      - name: ano
+        data_type: integer
+        description: 'Year.'
+        data_tests: [not_null]
+      - name: ate_mes
+        data_type: date
+        description: 'Last month included: the year goes from January to it.'
+        data_tests: [not_null]
+      - name: local_id
+        data_type: varchar
+        description: 'Capital. Brasília is left out.'
+        data_tests: [not_null]
+      - name: autos_capital
+        data_type: integer
+        description: 'Cars registered in the capital.'
+        config: {meta: {aggregation: sum}}
+      - name: autos_estado
+        data_type: integer
+        description: 'Cars registered in the state.'
+        config: {meta: {aggregation: sum_once_per_state}}
+      - name: fatia_autos
+        data_type: decimal(9,6)
+        description: 'autos_capital / autos_estado.'
+        config: {meta: {aggregation: ratio_recalculate}}
+      - name: fatia_populacao
+        data_type: decimal(9,6)
+        description: 'Share of the population of the state living in the capital (2022 census).'
+        config: {meta: {aggregation: ratio_recalculate}}

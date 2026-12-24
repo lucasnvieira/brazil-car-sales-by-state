@@ -1,18 +1,30 @@
-"""Builds app/data.js (the numbers behind the report charts) from the dashboard workbook.
+"""Builds app/data.js (the numbers behind the report charts) from the gold tables.
 
-Usage: python analysis/build_data.py path/to/fenabrave_mais_vendidos.xlsx [--assets thumbnails_dir logos_dir]
+Usage: python analysis/build_data.py [path/to/fenabrave.duckdb] [--assets thumbnails_dir logos_dir]
 """
 import json
 import sys
 from pathlib import Path
 
+import duckdb
 import pandas as pd
 
 BRANDS = ["VW", "BYD", "Hyundai", "Fiat", "Chevrolet", "Toyota", "Geely", "Renault"]
 
-xlsx = Path(sys.argv[1])
-states = pd.read_excel(xlsx, "estado_top20")
-capitals = pd.read_excel(xlsx, "capital_totais")
+ROOT = Path(__file__).resolve().parent.parent
+paths = [a for a in sys.argv[1:2] if a != "--assets"]
+con = duckdb.connect(paths[0] if paths else str(ROOT / "data" / "fenabrave.duckdb"), read_only=True)
+
+
+def lists(level):
+    """The lists of the country, the states or the cities: one row per month, place and model."""
+    return con.execute(f"""
+        SELECT year(m.mes) AS ano, month(m.mes) AS mes, l.uf, l.nome, m.posicao, m.modelo, m.emplacamentos, d.montadora, d.chinesa
+        FROM fct_modelo_mes m JOIN dim_local l USING (local_id) JOIN dim_modelo d USING (modelo)
+        WHERE l.nivel = '{level}' AND m.situacao = 'no_top20' ORDER BY m.mes, m.local_id, m.posicao""").df()
+
+
+states = lists("estado")
 
 # 1. How many of the 27 states each brand led, month by month (state leader = position 1).
 leaders = states[states.posicao == 1].copy()
@@ -23,30 +35,28 @@ for (year, month), g in leaders.groupby(["ano", "mes"]):
     months.append({
         "month": f"{year}-{month:02d}",
         "counts": {b: int(counts.get(b, 0)) for b in BRANDS + ["Outras"]},
-        "chinese": int((g.chinesa == "Sim").sum()),
+        "chinese": int(g.chinesa.sum()),
         "models": g.set_index("uf").modelo.to_dict(),
     })
 
-# 2. Capital share of the state's car registrations vs capital share of the state's population.
-cap = capitals[capitals.uf != "DF"].copy()  # Brasília is the whole Federal District
-cap["reg26"] = cap.acumulado_ano / cap.estado_jan_nov26 * 100
-cap["popshare"] = cap.populacao_2022 / cap.pop_estado * 100
-cap["excess"] = cap.reg26 - cap.popshare
-cap = cap.sort_values("excess", ascending=False)
-capital_rows = [
-    {"uf": r.uf, "capital": r.capital, "reg": round(r.reg26, 1), "pop": round(r.popshare, 1),
-     "regAbs": int(r.acumulado_ano), "stateAbs": int(r.estado_jan_nov26)}
-    for r in cap.itertuples()
-]
+# 2. Capital share of the state's car registrations vs capital share of the state's population, in the latest year.
+# Without Brasília, which is the whole Federal District.
+cap = con.execute("""
+    SELECT l.uf, l.nome AS capital, c.autos_capital, c.autos_estado, c.fatia_autos::DOUBLE * 100 AS reg, c.fatia_populacao::DOUBLE * 100 AS popshare
+    FROM fct_capital_ano c JOIN dim_local l USING (local_id)
+    WHERE c.ano = (SELECT max(ano) FROM fct_capital_ano) ORDER BY reg - popshare DESC""").df()
+capital_rows = [{"uf": r.uf, "capital": r.capital, "reg": round(r.reg, 1), "pop": round(r.popshare, 1),
+                 "regAbs": int(r.autos_capital), "stateAbs": int(r.autos_estado)} for r in cap.itertuples()]
 
-# 3. Share of each model's state registrations that were registered in the capital (Jan-Nov 2026).
+# 3. Share of each model's state registrations that were registered in the capital, in the latest year.
 # Sums only the months in which the model is in both top 20 lists (state and capital).
-cities = pd.read_excel(xlsx, "cidade_top20")
+cities = lists("cidade")
+year = states.ano.max()
 pop_share = {r.uf: round(r.popshare, 1) for r in cap.itertuples()}
 fleet = []
 for uf, capital in [("MG", "Belo Horizonte"), ("PR", "Curitiba")]:
-    st = states[(states.uf == uf) & (states.ano == 2026)].groupby(["modelo", "mes"]).emplacamentos.sum()
-    ct = cities[(cities.cidade == capital) & (cities.ano == 2026)].groupby(["modelo", "mes"]).emplacamentos.sum()
+    st = states[(states.uf == uf) & (states.ano == year)].groupby(["modelo", "mes"]).emplacamentos.sum()
+    ct = cities[(cities.nome == capital) & (cities.ano == year)].groupby(["modelo", "mes"]).emplacamentos.sum()
     both = pd.concat([st.rename("state"), ct.rename("capital")], axis=1, join="inner").groupby(level="modelo").sum()
     top = st.groupby(level="modelo").sum().sort_values(ascending=False).head(8)  # order: the year's state total
     fleet.append({
@@ -58,10 +68,11 @@ for uf, capital in [("MG", "Belo Horizonte"), ("PR", "Curitiba")]:
 
 # 4. Cover map: same encoding as the dashboard's Brasil map, for the latest month.
 # State shapes: IBGE malhas API (country BR split by UF, lowest quality), saved next to this script.
-# Logo positions and sizes come from the workbook (lat/lon_logo, tam_logo = logo radius in km, squared).
+# Logo positions and sizes come from reference/logos_mapa.csv (tam_logo = logo radius in km, squared).
 import math
+import numpy as np
+from shapely import transform
 from shapely.geometry import shape
-from shapely.ops import transform
 
 IBGE_UF = {"11": "RO", "12": "AC", "13": "AM", "14": "RR", "15": "PA", "16": "AP", "17": "TO", "21": "MA", "22": "PI",
            "23": "CE", "24": "RN", "25": "PB", "26": "PE", "27": "AL", "28": "SE", "29": "BA", "31": "MG", "32": "ES",
@@ -74,10 +85,11 @@ def merc(lon, lat):
 
 
 geo = json.loads((Path(__file__).resolve().parent / "ibge_uf_minima.geojson").read_text(encoding="utf-8"))
-shapes = {IBGE_UF[f["properties"]["codarea"]]: transform(lambda x, y, z=None: merc(x, y), shape(f["geometry"]))
+shapes = {IBGE_UF[f["properties"]["codarea"]]: transform(shape(f["geometry"]), lambda points: np.array([merc(x, y) for x, y in points]))
           for f in geo["features"]}
 last = states[(states.posicao == 1)].sort_values(["ano", "mes"]).iloc[-1]
-lead = states[(states.ano == last.ano) & (states.mes == last.mes) & (states.posicao == 1)]
+lead = states[(states.ano == last.ano) & (states.mes == last.mes) & (states.posicao == 1)].merge(
+    pd.read_csv(ROOT / "reference" / "logos_mapa.csv"), on="uf", validate="1:1")
 pts = [merc(r.lon_logo, r.lat_logo) for r in lead.itertuples()]
 minx = min(min(g.bounds[0] for g in shapes.values()), min(p[0] for p in pts) - 1)
 maxx = max(max(g.bounds[2] for g in shapes.values()), max(p[0] for p in pts) + 1)
@@ -109,15 +121,18 @@ for r in lead.itertuples():
         "x": lx, "y": ly, "r": round(math.sqrt(r.tam_logo) / km_per_unit, 1),
         "ext": r.externo == "Sim", "ax": ax, "ay": ay,
     })
-cover_map = {"month": f"{last.ano}-{last.mes:02d}", "w": MAP_W, "h": round((maxy - miny) * k), "states": map_states}
+cover_map = {"month": f"{last.ano}-{last.mes:02d}", "w": MAP_W, "h": round((maxy - miny) * k), "states": map_states,
+             "scale": [round(v, 6) for v in (k, minx, miny)]}  # for whoever puts more points on the same map
 
 # 5. "Two-lap race": models that led at least one state in the latest month, with the states they led,
 # their national registrations (national top 20; None if outside it) and the share of the country's
 # registrations made in the states they led (state totals from the regional data, latest month).
-national = pd.read_excel(xlsx, "brasil_top20")
+national = lists("pais")
 nat = national[(national.ano == last.ano) & (national.mes == last.mes)].set_index("modelo")
-st_tot = pd.read_excel(xlsx, "estado_totais").set_index("uf")
-totals = st_tot.mes_atual
+st_tot = con.execute("""
+    SELECT l.uf, l.nome AS estado, f.total_oficial FROM fct_local_mes f JOIN dim_local l USING (local_id)
+    WHERE l.nivel = 'estado' AND f.mes = (SELECT max(mes) FROM fct_local_mes) ORDER BY l.uf""").df().set_index("uf")
+totals = st_tot.total_oficial
 month_rows = states[(states.ano == last.ano) & (states.mes == last.mes)]
 lead_last = states[(states.posicao == 1) & (states.ano == last.ano) & (states.mes == last.mes)]
 race = []
@@ -135,14 +150,14 @@ for model, g in lead_last.groupby("modelo"):
     })
 race.sort(key=lambda c: (-len(c["ufs"]), -(c["units"] or 0)))
 race_data = {"month": f"{last.ano}-{last.mes:02d}", "cars": race,
-             "states": {uf: {"name": r.estado, "units": int(r.mes_atual)} for uf, r in st_tot.iterrows()}}
+             "states": {uf: {"name": r.estado, "units": int(r.total_oficial)} for uf, r in st_tot.iterrows()}}
 
 # Optional: --assets <thumbnails dir> <colored logos dir> writes the race images to app/corrida/
 # (car thumbnails 240 px wide, logos 64 px). Flags and road signs are already in app/corrida/.
 if "--assets" in sys.argv:
     from PIL import Image
     thumbs, logos = map(Path, sys.argv[sys.argv.index("--assets") + 1:][:2])
-    dest = Path(__file__).resolve().parent.parent / "app" / "corrida"
+    dest = ROOT / "app" / "corrida"
     (dest / "carros").mkdir(parents=True, exist_ok=True)
     (dest / "logos").mkdir(parents=True, exist_ok=True)
     for c in race:
@@ -155,6 +170,6 @@ if "--assets" in sys.argv:
         lg.save(dest / "logos" / f"{c['maker']}.webp", quality=90)
 
 data = {"months": months, "capitals": capital_rows, "brands": BRANDS, "fleet": fleet, "map": cover_map, "race": race_data}
-out = Path(__file__).resolve().parent.parent / "app" / "data.js"
+out = ROOT / "app" / "data.js"
 out.write_text("window.FENABRAVE = " + json.dumps(data, ensure_ascii=False) + ";\n", encoding="utf-8")
-print(out, len(months), "months,", len(capital_rows), "capitals")
+print(out.relative_to(ROOT), len(months), "months,", len(capital_rows), "capitals")
